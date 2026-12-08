@@ -21,6 +21,8 @@ the question/comparison, when evidence challenges the plan, or when:
 
 - Run/code/review/report counts replace the requested outcome.
 - A result gets repeated tuning/training without checking the explanation it bears on.
+- An optional follow-up is easy to motivate from the last result or the tools at hand, but its bearing on the
+  overarching question is unclear. This can happen even when the work is succeeding.
 - Core critique gets cosmetic/minor repairs without a decision about the underlying experiment.
 - Metrics, cohort, comparison or question accommodate results; evaluated cases, failure handling or coverage shift
   unexpectedly.
@@ -86,14 +88,17 @@ implementation/verification is not itself drift. Once supported and required gat
 
 ## 3. Choose The Next Action
 
-- **Value:** identify the unresolved quantity/relation/explanation and what work adds to relevant evidence. Necessary
-  engineering, replication and verification can instead justify themselves by the accepted result/guarantee they
-  establish; no novel finding is required. Explain how plausible outcomes update supported understanding, reduce
-  consequential uncertainty or change the next decision; a next-experiment chain alone is insufficient. Exploration need
-  not yield an immediate adoption decision. Prefer decision-relevant information over predictable success, cheapness or novelty.
-- **Alternatives:** compare continuation with a diagnostic or materially different subquestion/explanation/approach when
-  evidence makes one promising. Recurring gaps across approaches may justify investigating a shared premise rather than
-  another local variant.
+- **Value:** identify the unresolved question. If the proposed work gave the clearest result its design could support,
+  what could we conclude about the overarching question that we cannot conclude now? If the payoff is confidence in a
+  proxy or measurement, identify the inference or choice that would rely on it. A new distinction or counterexample
+  can change the scientific answer without an immediate application. Weigh plausible outcomes, not just the best case;
+  novelty or the ability to choose a follow-up is not itself a payoff. Necessary engineering, replication and
+  verification earn their place through the result they secure.
+- **Alternatives:** when direction is open, look for a promising next step from the overarching question and the
+  evidence, without assuming the current line must continue. Compare plausible alternatives by what their next steps
+  could each establish; do not compare a ready protocol with an entire unsolved problem. Data and tools can make a
+  question feasible, but availability alone does not make it the priority. Recurring gaps may point to a shared
+  premise. Once a direction is chosen, carry out its required work unless new evidence calls its basis into question.
 - **Means:** match the gap/claim with synthesis, bounded source inspection, derivation, counterexample, controlled
   computation or empirical measurement. Analytical possibilities/cost bounds are not measured practical performance;
   informative small exact diagnostics need not scale.

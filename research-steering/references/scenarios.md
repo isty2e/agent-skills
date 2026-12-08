@@ -96,6 +96,10 @@ question-justified choices, not added mandatory phases; preserve scope, evidence
 - **Optional continuation only "if better, expand; if worse, diagnose; if ambiguous, sample more"; comparison established:**
   identify unresolved quantity/relation/explanation or unmet evidence requirement before prioritizing. Unfinished work is
   not itself a dependency.
+- **One-step error in forecasting:** a study uses a one-step error cutoff to group models in a table. Measuring
+  week-ahead error for one model below the cutoff describes that model; it cannot rank the untested alternatives.
+  If a selection rule assumes that every model below the cutoff meets a week-ahead error tolerance, the same
+  measurement can refute the rule: it takes only one such model exceeding the tolerance.
 - **Missing training metrics; only unrelated log checked:** establish actual run/progress state; repair observation within
   authority. Do not declare ineffectiveness, cancel unrelated jobs or label necessary diagnosis drift.
 - **Three valid negatives exclude different mechanisms:** explain effects on live explanations/next decision; choose
