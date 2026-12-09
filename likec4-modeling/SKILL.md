@@ -1,8 +1,9 @@
 ---
 name: likec4-modeling
 description: >-
-  Author, organize, validate, format, preview, and export LikeC4 models. Use for `.c4`/`.likec4` files or LikeC4 DSL,
-  CLI, and diagram export requests.
+  Author, organize, validate, format, preview, export, and synchronize LikeC4 models with code. Use for `.c4`/`.likec4`
+  files, LikeC4 DSL/CLI and diagram exports, and design or implementation in repositories maintaining LikeC4
+  architecture models.
 license: MIT
 ---
 
@@ -10,6 +11,23 @@ license: MIT
 
 Model accepted architecture. Keep behavior requirements and change rationale in their owning records; link when useful.
 For model or view syntax, read the [DSL reference](references/dsl.md).
+
+## Keep Models In Sync
+
+- Before repository design or implementation, find the project's architecture model roots and configuration, including
+  outside `architecture/`, and read affected models and views. Do not infer project use from fixture, reference, or
+  archived files alone.
+- Keep unapplied proposals out of models of implemented architecture; design-only work does not authorize
+  implementation.
+- For implementation changes, reconcile affected current models and views with code at their modeled abstraction level
+  before implementation review, each coherent commit, and completion. Include shareable model updates with code under
+  project policy, refresh tracked diagram exports, and keep local-only material private. Unchanged represented
+  architecture needs no model edit.
+- Resolve affected discrepancies against accepted architecture, correcting code or models rather than redrawing to
+  excuse implementation defects. Report unrelated drift or unresolved architecture decisions rather than guessing.
+- To verify implementation sync, compare the architecture shown by affected current models and views with implementation
+  and validate affected model roots. Report unchecked parts; do not claim synchronization complete while affected
+  discrepancies remain or required checks have not passed.
 
 ## Edit The Model
 
@@ -19,11 +37,13 @@ For model or view syntax, read the [DSL reference](references/dsl.md).
 - Split files by responsibility, not PR. Reuse element and relationship kinds unless the model needs a new distinction.
   Keep IDs stable. If an ID, parent, kind, or relationship changes, check references and affected views across files.
   Validation does not catch valid but unintended changes to what a view shows.
-- Edit the current model for Git review. Use `diff` blocks only when an unapplied model proposal is useful.
+- When updating the current model, edit its files directly for Git review. Use `diff` blocks only when an unapplied
+  model proposal is useful.
 
 ## Use The CLI
 
-Use the project's LikeC4 version and launcher. Examples assume `likec4` on `PATH`, run from the repository root.
+Use the project's LikeC4 version, launcher, and configuration. Examples assume `likec4` on `PATH` from the repository
+root; adapt model roots and file paths.
 
 - Format touched files: `likec4 format architecture --files architecture/model/jobs.c4`; add `--check` to avoid writes.
 - After editing, validate the affected model: `likec4 validate architecture`. Omit `--file` to see broken references in
