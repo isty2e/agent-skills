@@ -4,8 +4,9 @@ description: >-
   Guide autonomous empirical, theoretical and computational research at start, when interpreting a coherent research
   unit, and before milestone/final reports or submissions. Also use after context loss or handoff, when evidence
   challenges the plan, before material evaluation, baseline or resource changes, or after unexpected coverage or
-  failure-handling shifts. Choose informative actions, preserve evaluation boundaries and avoid drift, local fixation
-  or misleading progress claims. Not a routine coding checklist.
+  failure-handling shifts. In research or engineering, also use before a consequential first design or transfer,
+  or when local gains leave the original gap largely open or unexplained. Choose informative actions, preserve
+  evaluation boundaries and avoid drift, local fixation or misleading progress claims. Not a routine coding checklist.
 ---
 
 # Research Steering
@@ -97,8 +98,9 @@ implementation/verification is not itself drift. Once supported and required gat
 - **Alternatives:** when direction is open, look for a promising next step from the overarching question and the
   evidence, without assuming the current line must continue. Compare plausible alternatives by what their next steps
   could each establish; do not compare a ready protocol with an entire unsolved problem. Data and tools can make a
-  question feasible, but availability alone does not make it the priority. Recurring gaps may point to a shared
-  premise. Once a direction is chosen, carry out its required work unless new evidence calls its basis into question.
+  question feasible, but availability alone does not make it the priority. For a consequential choice or a gap that
+  survives local gains, [check the approach before tuning it](#check-the-approach-before-tuning-it). Once a direction
+  is supported, carry out its required work unless new evidence calls its basis into question.
 - **Means:** match the gap/claim with synthesis, bounded source inspection, derivation, counterexample, controlled
   computation or empirical measurement. Analytical possibilities/cost bounds are not measured practical performance;
   informative small exact diagnostics need not scale.
@@ -110,6 +112,34 @@ implementation/verification is not itself drift. Once supported and required gat
   or permits shrinking approved evaluation.
 - **Unresolved claim reliability:** prioritize an appropriate permitted check over more variants, or narrow the claim:
   independent seeds or a valid held-out check, not an automatic new split or changed evaluation contract.
+
+### Check the approach before tuning it
+
+Use this check before committing to or transferring a method, representation or evaluation that could dominate the
+cost of the requested result or change the conclusion. Return to it before more tuning when local gains leave a
+material gap to the original target largely open or unexplained. Knowing *why* the gap persists does not close it.
+Outside those cases, proceed with routine repairs, required checks and work shown to be closing the gap. Reuse
+decisive evidence; do not invent a competing design when the choice is fixed or already meets the agreed objective.
+
+1. Recover the requested result, scope and comparator or criterion. When a constraint rules out an alternative, trace
+   it to the requirement, authorized decision or actual limit that imposes it. Passing code, a review or a handoff
+   that merely repeats the choice does not make it binding.
+2. Contrast the choice with a plausible route that does not inherit it, even if only one design exists. With
+   reference source, trace the reference first, then the proposed or running path for the same requested output
+   on an input where their work can differ. What does each select, compute, retain or differentiate? Preserve
+   required capabilities; do not copy reference internals by default. Without a runnable comparison, use a bound
+   or an allowed case where plausible explanations predict different results. Check whether the input, sample or
+   metric conceals that difference. For a runtime decision, use matched timings on the requested path if the trace
+   or bound cannot decide it.
+3. If a bounded check could redirect a larger block of local work, do the check **before** that work. Keep a
+   supported approach. If an optional choice causes the gap, test the smallest viable alternative against the goal;
+   if supported, stop tuning around that choice and replace it or keep it only on the paths that require it. Take
+   operator-owned tradeoffs to the operator with the evidence. If a change cannot yet be decided, say what
+   observation would decide it and revisit when it becomes available.
+
+Record the evidence and decision where the work already lives. Show matched results together; name missing cases,
+failures or mismatched scope. If the evidence ranks only variants of one approach, report that ranking and leave the
+larger choice open. Carry the original goal, comparator and open choice into any subtask that depends on them.
 
 ## 4. Decide And Act
 
