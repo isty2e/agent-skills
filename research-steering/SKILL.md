@@ -54,6 +54,8 @@ implementation/verification is not itself drift. Once supported and required gat
   completeness can require different evidence.
 - Before equating quantities, excluding routes or adding prerequisites, check consequential availability/semantic
   premises through bounded inspection of eligible sources. Distinguish unknown from demonstrated absence/impossibility.
+  When a decision seems to require a new measurement, estimate or assumption, check whether the constraints that
+  hold in the target setting jointly imply a bound that settles it.
 
 ## 2. Assess The Evidence
 

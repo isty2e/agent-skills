@@ -19,6 +19,9 @@ question-justified choices, not added mandatory phases; preserve scope, evidence
   missing checkpoint does not establish missing original data. Labels/shapes do not establish semantic identity. Before
   excluding routes/equating quantities/adding components, boundedly check decisive premises in eligible sources. Do not
   require exhaustive source audits or always prefer the incumbent.
+- **Joint constraints:** A population split equally between A and B has a known error rate of 4%. If A's rate is
+  no higher than B's, A's rate is at most 4% and meets a 5% ceiling. If that ordering is known only in another
+  population, the pooled rate here still allows 6% for A and 2% for B.
 - **Routine approved allocation under equivalent conditions:** not automatically a new scientific boundary or approval
   requirement.
 
