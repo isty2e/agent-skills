@@ -66,6 +66,11 @@ question-justified choices, not added mandatory phases; preserve scope, evidence
 - **Matching counts, different identities/task weights:** apply declared missing-label/failure/timeout/fallback contract;
   report realized coverage/failures. Do not silently drop difficult cases or change denominator outside the contract
   because cases fail.
+- **Same coverage, different savings:** On the same 100 cases, a baseline completes 80 in one call each and 10 in
+  two calls each. A revision completes 90 in one call each. Both skip 10 at no cost. Total calls fall from 100 to 90.
+  If both skip the same cases, all savings come from cheaper completions. If the revision skips the 10 two-call
+  cases and completes the 10 previously skipped, costs are unchanged on all 80 shared completions. Match case IDs
+  to distinguish these explanations; report total calls and coverage either way.
 - **All gold-mapped cases/successful outputs replace accepted eligible cohort:** report requested evaluation with its
   failure contract. Broader/success-conditioned evaluations may answer other questions, not replace that result; neither
   is inherently invalid when scoped appropriately.
