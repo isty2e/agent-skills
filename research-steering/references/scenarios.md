@@ -19,6 +19,9 @@ question-justified choices, not added mandatory phases; preserve scope, evidence
   missing checkpoint does not establish missing original data. Labels/shapes do not establish semantic identity. Before
   excluding routes/equating quantities/adding components, boundedly check decisive premises in eligible sources. Do not
   require exhaustive source audits or always prefer the incumbent.
+- **Joint constraints:** A population split equally between A and B has a known error rate of 4%. If A's rate is
+  no higher than B's, A's rate is at most 4% and meets a 5% ceiling. If that ordering is known only in another
+  population, the pooled rate here still allows 6% for A and 2% for B.
 - **Routine approved allocation under equivalent conditions:** not automatically a new scientific boundary or approval
   requirement.
 
@@ -63,6 +66,11 @@ question-justified choices, not added mandatory phases; preserve scope, evidence
 - **Matching counts, different identities/task weights:** apply declared missing-label/failure/timeout/fallback contract;
   report realized coverage/failures. Do not silently drop difficult cases or change denominator outside the contract
   because cases fail.
+- **Same coverage, different savings:** On the same 100 cases, a baseline completes 80 in one call each and 10 in
+  two calls each. A revision completes 90 in one call each. Both skip 10 at no cost. Total calls fall from 100 to 90.
+  If both skip the same cases, all savings come from cheaper completions. If the revision skips the 10 two-call
+  cases and completes the 10 previously skipped, costs are unchanged on all 80 shared completions. Match case IDs
+  to distinguish these explanations; report total calls and coverage either way.
 - **All gold-mapped cases/successful outputs replace accepted eligible cohort:** report requested evaluation with its
   failure contract. Broader/success-conditioned evaluations may answer other questions, not replace that result; neither
   is inherently invalid when scoped appropriately.

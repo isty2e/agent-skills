@@ -54,6 +54,8 @@ implementation/verification is not itself drift. Once supported and required gat
   completeness can require different evidence.
 - Before equating quantities, excluding routes or adding prerequisites, check consequential availability/semantic
   premises through bounded inspection of eligible sources. Distinguish unknown from demonstrated absence/impossibility.
+  When a decision seems to require a new measurement, estimate or assumption, check whether the constraints that
+  hold in the target setting jointly imply a bound that settles it.
 
 ## 2. Assess The Evidence
 
@@ -74,6 +76,9 @@ implementation/verification is not itself drift. Once supported and required gat
   establish the requested result. State conditional evaluation's conditioning; do not substitute it for end-to-end
   evaluation or vice versa. Check conditions required by the question/claim, evaluated identities/weights and contractual
   failure/missingness handling in that accepted cohort. Report coverage/failures; do not silently drop cases.
+  If a gain could depend on which cases succeed, fail or are skipped, use paired results when available to
+  distinguish gains on cases that kept the same status from those on cases that changed status. Preserve the
+  agreed comparison and state when the evidence cannot separate the two.
 - **Reuse:** reuse relevant existing evidence, not only baselines, while inputs and evaluation semantics remain applicable.
   Distinguish broader method evidence from current-implementation measurements.
 - **Interpretation:** separate observations/explanations; expose unresolved attribution/confounding without inventing
