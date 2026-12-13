@@ -86,6 +86,9 @@ Assume one attempt per reached request, left to right, stopping on failure. Atte
 preview on success and form a prefix on failure, including duplicates. `pure` logs nothing. A read logs
 its path. Pairing appends the second log only if the first computation succeeds.
 
+Here the plan can be the parsed list. Preview it, then use a `for` loop over the approved paths in order,
+stopping at the first read error.
+
 - **Wiring vs targets.** With `fetch: Path ⇝ Bytes`, `fetch >>> arr parsePath >>> fetch` has fixed stages.
   Two possible contents of the first file can demand different second paths. No exact target list factors
   through the first path alone.

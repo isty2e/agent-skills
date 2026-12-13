@@ -12,6 +12,9 @@ license: MIT
 Start with a caller’s decision and the product contract. Derive interfaces and operations before types, caches
 or modules. Seek missing capabilities, cheaper paths or false unifications. Use only relevant questions.
 
+Preserve the laws in idiomatic code. The notation doesn’t require functional programming, a library or a
+separate type for each construction.
+
 ## Choose the category and draw the incomplete diagram
 
 Work forward from inputs and backward from required answers and later uses. Draw the smallest diagram in
@@ -223,6 +226,6 @@ the effect, e.g. by a write conditional on the expected revision.
 
 Return the design consequence, law or counterexample, distinguishing example, status (derived, tested or open)
 and pivotal assumptions. Use the existing discussion or record. Leave product choices, representation and
-implementation to their owners. No category library, parallel ledger or mandatory review.
+implementation to their owners. No parallel ledger or mandatory review.
 
 Read only the relevant [worked case](references/worked-cases.md) if useful.
