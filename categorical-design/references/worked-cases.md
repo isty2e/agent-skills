@@ -69,6 +69,39 @@ join(u, v) = concatenate u and v, merging adjacent separators at the seam
 - Split a run across windows; contrast a real bridge. Compare membership and navigation with the full transcript,
   then count saved constructions on that interaction.
 
+## Discover, preview, execute
+
+A manifest lists paths to read. Assume total parsing. For a known finite list build `traverse request paths`
+in the free applicative over `R`. Give two natural interpretations of a request:
+
+```text
+R X = Path × (Bytes → X)               request p lifts (p, id)
+App(FreeAp R, G) ≅ Nat(R, U G)         U forgets applicative structure
+
+preview: (p, k) ↦ [p]                  Const [Path], concatenate in order
+run:     (p, k) ↦ map k (read p)       apply k to bytes on success
+```
+
+Assume one attempt per reached request, left to right, stopping on failure. Attempted paths equal the
+preview on success and form a prefix on failure, including duplicates. `pure` logs nothing. A read logs
+its path. Pairing appends the second log only if the first computation succeeds.
+
+- **Wiring vs targets.** With `fetch: Path ⇝ Bytes`, `fetch >>> arr parsePath >>> fetch` has fixed stages.
+  Two possible contents of the first file can demand different second paths. No exact target list factors
+  through the first path alone.
+- **Discovery.** Bind the manifest read to a continuation that parses the paths and interprets the traversal.
+  For fixed requests, expose `request A *> request B` rather than hiding the second in a continuation
+  that ignores its input.
+- **Why not interpret every bind in `Const [Path]`?** By naturality at maps from a singleton, any `pure`
+  into a constant functor is constant. Then `bind (pure a) k` cannot depend on `a`, but left identity
+  requires `k a`. Try `k False = []`, `k True = [p]`. This rules out a general monad structure, not an
+  exact preview for a particular program.
+- **Approval.** Approval for `[A, B]` alone excludes rediscovered `[A, C]`. Discover only as authorized.
+  Use the approved plan while valid or check the new one against the grant. Paths do not fix content.
+- **Selective.** Suppose a cache miss triggers a paid lookup. A conservative preview includes this possible
+  charge. If hits must be free, test for no charge on a hit even when the cache check itself has effects.
+  Eager and short-circuiting interpreters can return the same value but bill differently.
+
 ## Shared outputs in configuration management
 
 Two clients share one output. Neither removal alone proposes deletion. The union of deletion previews
@@ -89,9 +122,10 @@ preserve unions:
 - `(U ∖ S) ∖ T = U ∖ (S ∪ T)`. An output lies in `last(S ∪ T)` but not `last(S) ∪ last(T)` exactly when
   `S ∪ T` covers all its uses but neither selection does.
 - `p[U ∖ S] = p[U] ∖ p[S]` iff no output has both removed and surviving uses. Split outputs occur only on the left.
-- Combine logical removals before deriving physical candidates. Read relevant unselected uses without
-  gaining permission to change them. Deletion depends on operation, current ownership and content.
-  The law does not authorize retries.
+- Combining deletion previews by union would require `last` to be a monoid homomorphism for union.
+  Collect logical removals by union, then apply `last` once. Read relevant unselected uses without gaining
+  permission to change them. Deletion depends on operation, current ownership and content. The law does not
+  authorize retries.
 
 ### Sequencing and choice
 

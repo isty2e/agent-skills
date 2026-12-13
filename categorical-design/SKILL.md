@@ -153,11 +153,54 @@ Can a summary `p` of words be a monoid homomorphism? Solve `p(x) ⊗ p(y) = p(x 
 or suffix. Check empty input, cuts and regrouping. For possible reordering or duplication, show invariance
 or enforce required order and multiplicity.
 
-### Effects: choose the composition law
+## Derive the structure of a computation
+
+### What can one result change?
+
+Fix the primitives and available inputs. Vary one result. Require only the structure each boundary needs.
+
+- **A value (Functor).** Lift pure postprocessing with `map: (A → B) → F A → F B`. Preserve identities
+  and composition.
+- **A combined answer (Applicative).** Can you describe both requests before either returns? In `Set`, seek
+  a lax monoidal functor with unit `1 → F 1` and coherent natural pairings `F A × F B → F(A × B)`. Choose
+  failure semantics. Fixed requests can interact: in `write A *> read A` the read can observe the write.
+- **A fixed stage’s input (Hughes Arrow).** Compose stages `A ⇝ B` with `>>>` and lift pure maps with `arr`.
+  `first: (A ⇝ B) → ((A × C) ⇝ (B × C))` commutes with pure maps on the `C` wire. Route sums with
+  `ArrowChoice`. Expose nodes and ports to check wiring before values arrive. Targets can still vary.
+- **A declared branch (Selective).** In `select: F(A + B) → F(A → B) → F B`, `Left a` needs the function;
+  `Right b` permits skipping its effects. If skipping matters, require it of the interpreter.
+- **The next computation (Monad).** In `bind: M A → (A → M B) → M B`, a fixed continuation can build
+  different requests per result. Check both unit laws with `pure` and associativity. These structures overlap:
+  the Kleisli arrows `A → M B` of a monad on `Set` also form a Hughes Arrow.
+
+Test each rewrite including effects. Ordered logs can refute swapping; call counts can refute sharing even
+when order is irrelevant. Justify batching and concurrency separately.
+
+```text
+swap:    pair x y ≈ map swap (pair y x)
+share:   pair x x ≈ map Δ x                Δ(a) = (a, a)
+```
+
+### Where must planning pause?
+
+What must a preview predict? Seek two runs indistinguishable given current observations and permissions
+but requiring different predictions. Split at missing information, not every `bind`. After discovery,
+can you expose fixed requests by applicative traversal? An opaque continuation can hide this independence.
+
+A free construction lets one plan serve multiple interpreters. Each natural interpretation of a request
+functor `R` into an applicative extends uniquely to an applicative morphism from `FreeAp R`. This fixes each
+interpreter separately. Relate preview to execution on primitives, then show the combinators preserve that
+relation. Account for failure, skipping, retries, cancellation and coalescing.
+
+Predeclaring finite alternatives can widen the preview. Listing an effect neither guarantees nor authorizes
+it. Separate authority to discover, approve and execute. Enforce the grant and its validity conditions at
+the effect, e.g. by a write conditional on the expected revision.
+
+### Which effects must composition preserve?
 
 - Keep **(trace, successor)** pairs for hidden work. If sets of possible pairs with finite traces suffice,
-  use **Kleisli composition** for `X → P(Trace × Y)` (`P` denotes powerset). Continue per pair, concatenate
-  traces and take the union. The identity returns just the empty trace paired with the input.
+  use the monad `M Y = P(Trace × Y)` (`P` denotes powerset). Kleisli composition continues per pair,
+  concatenates traces and takes the union. The identity returns just the empty trace paired with the input.
 - Compare promised outcomes. At each observable choice, match who can choose what and compare successor states
   under the required relation. Compare required distributions, not just possibilities. Preserve required progress
   under refinement.
