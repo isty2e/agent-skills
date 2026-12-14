@@ -29,6 +29,34 @@ straight to `F`.
 - A result on `{A, C}` may rely on a path through `B`. Dropping `B` risks losing the explanation; editing `B`
   risks invalidation despite its absence from the selection key. Do not invalidate by output filter alone.
 
+## One setting, two defaults
+
+Two clients read a timeout in seconds. A defaults to 10 and B to 30. Both honor any supplied value.
+Each client sees only the shared parser's output.
+
+| Input | A | B |
+| --- | --- | --- |
+| Omitted | 10 | 30 |
+| Explicit 10 | 10 | 10 |
+| Explicit 30 | 30 | 30 |
+
+Rows 1 and 2 rule out recovering B's answer from A's. Rows 1 and 3 rule out the reverse. Neither
+counterexample rules out a shared parser.
+
+In `Set`, let `X` be the valid requests and `T` the allowed timeouts. Parse once with `p: X → 1 + T`,
+where `1` marks omission. The coproduct gives a unique handler that uses `d: 1 → T` for omission
+and leaves supplied values unchanged:
+
+```text
+resolve_d = [d, id_T] : 1 + T → T
+q_A = resolve_10 ∘ p
+q_B = resolve_30 ∘ p
+```
+
+For every supplied `t` the pair of answers is `(t, t)`. Only omission gives `(10, 30)`. So the two reads
+together require exactly the distinctions in `1 + T`. A nullable field suffices if `null` represents only
+omission. If explicit `null` disables the timeout, give it a distinct case.
+
 ## State for future operations in a simulator
 
 **Countdown.** Nonnegative integer; sole read `expired(n) = (n = 0)`; tick `n := max(0, n - 1)`.
