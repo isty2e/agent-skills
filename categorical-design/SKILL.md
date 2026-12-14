@@ -119,6 +119,15 @@ separately. Do not quotient by numerical closeness; it is generally nontransitiv
 
 Build the map or show a conflict; otherwise leave open. Check computability, authority and cost separately.
 
+### Can consumers with different policies share a view?
+
+For exact reads, make each consumer's path commute with its own specification: `qᵢ = hᵢ ∘ p`. Sharing
+`p` does not require the consumers to agree. If a path fails, try sharing the input to the policy decision.
+
+For [different defaults](references/worked-cases.md#one-setting-two-defaults), compare omission with
+explicitly supplying each default. Try sharing `Optional[T]` (`1 + T`) and letting each consumer resolve
+absence. Respect the binding time: a later lookup must not replace a decision fixed earlier.
+
 ## Which operations must descend or commute?
 
 ### State: can the view step on its own?
