@@ -35,6 +35,60 @@ refinement direction. Include observable refusals, missing evidence, order and m
 laws. Counterexamples can exclude designs, never set requirements. Present changed promises as choices with
 distinguishing examples.
 
+### Nullability: which observations rule out `Option[T]`?
+
+Work backward from each required answer `Y`. Fix the other inputs. In `Set`, a total consumer of
+`Option[T] = 1 + T` must supply two branches:
+
+```text
+Hom(1 + T, Y) ≅ Hom(1, Y) × Hom(T, Y)
+                 on None     on Some
+```
+
+Given the `Some` branch, what **one** answer works for every reachable case mapped to `None`?
+“Is the command known?” can return `false`. Exact replay cannot invent a command. A default, refusal
+or skipped action counts only if the contract allows it. If no answer works, seek more evidence, keep
+distinct cases or check whether the operation is defined only on `Some`.
+
+Now work forward. Can a valid `x ∈ X` lack a `T`? If every `x` must determine one, keep `t: X → T` total.
+A [record](references/worked-cases.md#what-survives-a-recording) `s ∈ S` of `x` may support only a partial
+read `S ⇀ T`. Specify **where** it is defined (`i: D ↪ S`) and **what** it returns (`d: D → T`). In `Set`,
+the unique `p` making this square a [pullback](#maps-in-ask-for-a-limit) encodes both:
+
+```text
+D ──d──→ T
+│        │
+i        Some
+↓        ↓
+S ──p──→ Option[T]
+```
+
+`p` returns `None` exactly outside `D`. If a caller `u: U → S` needs the value from this read on every call,
+solve `u = i ∘ v`. Supply `d ∘ v: U → T` without a fallback, or find a call outside `D`.
+For exact agreement compare domains too: checking values only where both paths succeed would accept a
+path that always returns `None`.
+
+For a record `r: X → S`, find the largest domain of exact recovery **per observation**. In `Set`, for
+any total `f: T → Y`, wherever `t` is recoverable, so is `f ∘ t`. The converse can fail. Try deriving
+the answer directly from the record before requiring the full value.
+
+- **Ingress.** Is the field declared? Supplied? Does it establish a value for this subject? Test valid `0`,
+  `false` and empty values. Derive the sum of distinct alternatives first. Within each, normalize facts
+  that can be missing independently into separate options. If only a compatible pair constitutes a fact,
+  try `Option[A ×_V B]` for a pair sharing revision `V`. Remove all optional details: which distinctions
+  between alternatives must survive?
+- **Egress.** Can this caller use or display the value? Derive each answer from just the facts it needs.
+  Pairing only present values with `zip: Option[A] × Option[B] → Option[A × B]` intersects their domains.
+  Even if `A` is required, packing `A × Option[B]` into an optional pair this way sends every `(a, None)`
+  to `None`. Vary `a`: must any answer change?
+- **Composition.** Mapping a partial use over a partial read gives `Option[Option[U]]`. Flattening with
+  `join` identifies `None` (no value) with `Some(None)` (value present but unusable here). Which answers
+  [factor through](#derive-an-arrow-by-factorization) `join`? More generally, an exact read of `E + U`
+  factors through the collapse `E + U → 1 + U` iff it agrees on all reachable reasons in `E`, such as
+  omission, explicit `null` or rejection.
+
+Remove one fact, then separately keep it but block one use. Which answers must survive each change?
+
 ### Lifetimes: can a decision survive a handoff?
 
 Compare the period of need with owner and instance lifetimes, fact validity, retention rights and authority
@@ -125,7 +179,7 @@ For exact reads, make each consumer's path commute with its own specification: `
 `p` does not require the consumers to agree. If a path fails, try sharing the input to the policy decision.
 
 For [different defaults](references/worked-cases.md#one-setting-two-defaults), compare omission with
-explicitly supplying each default. Try sharing `Optional[T]` (`1 + T`) and letting each consumer resolve
+explicitly supplying each default. Try sharing `Option[T]` and letting each consumer resolve
 absence. Respect the binding time: a later lookup must not replace a decision fixed earlier.
 
 ## Which operations must descend or commute?

@@ -57,6 +57,50 @@ For every supplied `t` the pair of answers is `(t, t)`. Only omission gives `(10
 together require exactly the distinctions in `1 + T`. A nullable field suffices if `null` represents only
 omission. If explicit `null` disables the timeout, give it a distinct case.
 
+## What survives a recording?
+
+Every launch has a command `c: Launch → Command`. The recorder `r: Launch → Record` may omit it.
+Two different commands can leave the same record. Exact replay would require different answers for
+the same missing command field. No total `recover` satisfies `recover ∘ r = c`.
+Making the command optional on the launch itself would admit invalid launches.
+
+In `Set`, for each exact observation `q: Launch → Y`, find the largest domain for recovery from the record alone.
+Range over **all** launches allowed by the contract, not just those seen in a sample:
+
+```text
+D_q = { s in image(r) | { q(x) | r(x) = s } is a singleton }
+```
+
+Return `Some` of the unique answer on `D_q` and `None` on `image(r) ∖ D_q`, where any choice fails for
+some possible launch. Check feasibility and permission separately.
+
+For total `f: Command → Y`, the image of a singleton is a singleton, so `D_c ⊆ D_(f ∘ c)`. Let `f`
+extract the program token and suppose the recorder keeps only that token. `git status` and `git diff`
+leave `git`; `hg status` and `hg diff` leave `hg`. Full command recovery returns `None` for both records.
+Reading the program token directly distinguishes them.
+
+Now consider a log that identifies each call as a launch or a file read. A launch can retain its command
+and exit code independently. At fixed width, let `fit` omit commands too wide to display:
+
+```text
+Row = Run(Option[Command] × Option[ExitCode]) + Read(Option[Path])
+fit : Command → Option[Text]
+preview(Run(command, exit)) = join(map fit command) = bind command fit
+preview(Read(path))         = None
+```
+
+- **Action.** `Run(None, None)` and `Read(None)` have different tags even with every detail missing.
+  Three optional fields without a tag lose that distinction and admit a command alongside a read path.
+  If a complete log records five launches but only three commands, count five launches.
+- **Outcome.** Requiring a complete pair loses the exit code in `Run(None, Some(7))`. A visible command
+  alone establishes no exit code.
+- **Preview.** `map fit` yields `None` for a missing command and `Some(None)` for one too wide to show.
+  Flattening is valid for drawing the preview. Neither “Is the command known?” nor “Was this a launch?”
+  can be answered from the preview alone.
+- **Action selected by input.** Let a session request send supplied text or poll when text is omitted.
+  A lost request (`None`) and a retained request with no text (`Some(None)`) both flatten to `None`.
+  Only the second establishes a poll. Resolve the action before flattening `Option[Option[Text]]`.
+
 ## State for future operations in a simulator
 
 **Countdown.** Nonnegative integer; sole read `expired(n) = (n = 0)`; tick `n := max(0, n - 1)`.
