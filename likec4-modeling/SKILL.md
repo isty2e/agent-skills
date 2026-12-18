@@ -10,7 +10,29 @@ license: MIT
 # LikeC4 Modeling
 
 Model accepted architecture. Keep behavior requirements and change rationale in their owning records; link when useful.
-For model or view syntax, read the [DSL reference](references/dsl.md).
+For syntax and a worked example, read the [DSL reference](references/dsl.md).
+
+## Show How The System Works
+
+When authoring or synchronizing architecture, give maintainers enough detail to explain the behavior in scope and
+locate the code to change before opening it. An accurate map of services and databases can still be too shallow.
+
+- Trace each major operation from entry point to result or effect. Name the responsible components and show what
+  crosses each boundary, who decides and who commits the change. Follow the normal path and show where failure,
+  retry or cancellation changes the outcome or transfers responsibility.
+- For each core domain model, explain its purpose, identity or value semantics, relationships and cardinalities.
+  Name the fields that drive behavior and give their types and meaning. Include units, absence, source or derivation
+  when they affect interpretation. Show who creates, changes and uses the state, which transitions are allowed and
+  what must remain true.
+- Ground this detail in code or accepted design. Point to the relevant modules, symbols or schemas for implementation
+  and full declarations. Flag missing decisions rather than inventing fields or rules.
+- Keep the overview readable. Use focused views of components, domain relationships or interactions for detail.
+  Put fields in descriptions rather than making every field a node. Inspect what the intended reader can see in the
+  views or exports; an export may omit descriptions or lose step order.
+
+Test the model with a concrete change or event. Could two designs fit it but disagree on what to change, who decides
+or what happens next? For example, can a late completion still finish a job after a retry? Show the missing distinction
+and its owner. Stop when further detail would not change the answers in scope.
 
 ## Keep Models In Sync
 
@@ -19,14 +41,14 @@ For model or view syntax, read the [DSL reference](references/dsl.md).
   archived files alone.
 - Keep unapplied proposals out of models of implemented architecture; design-only work does not authorize
   implementation.
-- For implementation changes, reconcile affected current models and views with code at their modeled abstraction level
-  before implementation review, each coherent commit, and completion. Include shareable model updates with code under
-  project policy, refresh tracked diagram exports, and keep local-only material private. Unchanged represented
-  architecture needs no model edit.
-- Resolve affected discrepancies against accepted architecture, correcting code or models rather than redrawing to
-  excuse implementation defects. Report unrelated drift or unresolved architecture decisions rather than guessing.
-- To verify implementation sync, compare the architecture shown by affected current models and views with implementation
-  and validate affected model roots. Report unchecked parts; do not claim synchronization complete while affected
+- Keep affected models and views in sync with implementation. Verify before review, commit and delivery; reuse checks
+  while their inputs remain valid. Fill gaps in the affected behavior even if the overview stays the same. Leave
+  adequate, accurate models alone. Include shareable updates with code under project policy, refresh tracked diagram
+  exports, and keep local-only material private.
+- Resolve affected discrepancies against accepted architecture, correcting code or models within scope rather than
+  redrawing to excuse implementation defects. Report unrelated drift or unresolved decisions rather than guessing.
+- To verify sync, trace the affected behavior in code and check that the models and views explain it correctly.
+  Validate affected model roots. Report unchecked parts; do not claim synchronization complete while affected
   discrepancies remain or required checks have not passed.
 
 ## Edit The Model

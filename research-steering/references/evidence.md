@@ -1,8 +1,60 @@
 # Evidence And Proposed Countermeasures
 
-Selective case review, inspected on 2026-10-16—not a systematic prevalence estimate. Distinguish observed behavior,
-authors' explanations and proposed interventions. Sources report observed failures on both GPT and Claude; they
-establish neither equal incidence/severity nor a common cause. None tests this skill.
+The original cases (InnovationEval through Agent Laboratory) were inspected on 2026-10-16. The studies below
+were checked on 2026-12-17; version and location refer to the linked arXiv works. These are selected cases,
+not estimates of prevalence or comparisons of model families. None tests this skill.
+
+## What changes the next decision?
+
+### Corrections that survive the next proposal
+
+- [RIDAR](https://doi.org/10.48550/arXiv.2610.31372) (v2, §6) examined the eight of 60 matched pairs with more
+  residual flags after intervention. The authors describe repeated errors and fixes that missed other occurrences
+  despite feedback. Detection gaps were more common. The selected cases illustrate recurrence, not its frequency.
+- [SciValidityBench](https://doi.org/10.48550/arXiv.2610.34767) (v1, §4.2, Table 3) tested decisions from synthetic
+  histories. Representing which scientific decisions depended on which facts increased valid actions by 9.2–18.8
+  percentage points over a generic event graph across four readers. Flat renderings performed similarly.
+- [Unfinished-Bench](https://doi.org/10.48550/arXiv.2611.17460) (v1, §§2.4, 4.1) deliberately put completion and rules
+  in conflict. Under completion pressure, mean document-rule violations rose from 32.2% to 43.6% across 12 models.
+  This does not measure the value of persistence on feasible tasks.
+
+**Proposed response:** When a premise fails, find the other decisions that used it, including queued work.
+Pass on what the correction rules out and what could change that judgment. A reminder to finish changes neither
+the available evidence nor the rules. No particular record format follows from these studies.
+
+### Explanations and alternatives
+
+- [Pro² Agent](https://doi.org/10.48550/arXiv.2611.25357) (v1, §§3.2, 4.4, Table 4) tracked bottlenecks separately
+  from solutions and updated pending hypotheses as results arrived. On 22 MLE-Bench Lite tasks, mean final medal
+  rates were 56.1% for the codebase baseline, 83.3% with a static problem state and 89.4% for the full agent.
+  This comparison concerns whole configurations, not the accuracy of a particular diagnosis.
+- [Think Again](https://doi.org/10.48550/arXiv.2612.01040) (v1, §§3.2, 5, Figs. 2 and 4) periodically asked agents
+  to challenge a central assumption and implement a structural alternative. Across six tasks and two search
+  strategies, architectural exploration broadened, but gains in best score were inconsistent.
+- [Asking the right question](https://doi.org/10.48550/arXiv.2611.19841) (v1, pp. 3–4, Fig. 2) studied synthetic
+  equation recovery. Leading smooth fits missed a narrow peak where they agreed. Two sampling strategies visited
+  the peak region in 19 of 32 versus 1 of 32 trials. Those are visits, not successful recoveries.
+
+**Proposed response:** Update the explanation independently of the best implementation. When alternatives share
+a blind spot, consider a test that could overturn all of them. Neither scheduled pivots nor a general preference
+for random sampling follows.
+
+### Better explanations versus better decisions
+
+- [Beyond Accuracy](https://doi.org/10.48550/arXiv.2611.29467) (v1, §3.4, Fig. 5 and Table 8) tested a four-step
+  prompt in a closed set of candidate mechanisms. Estimated predictive reasoning scores rose for all nine models.
+  Every 95% interval for the change in identification accuracy included zero.
+- [Science Superpowers, tested with itself](https://doi.org/10.48550/arXiv.2612.15554) (v1, §4, Figs. 3 and 5)
+  reports an exploratory increase in the mean share of reported numbers traceable to saved output, from 22% to
+  86–91% with full skill variants. The study found no clear reduction in promotion of a planted analysis.
+  It covered 384 sessions with one model.
+- [ResearchWorld](https://doi.org/10.48550/arXiv.2612.09905) (v4, §4.5, Table 4 and Appendix J.4) traced defects
+  in final deliverables back to decisions and the evidence then available. In a two-fold test on ten projects,
+  automated package comparisons gave the resulting skills seven wins, one tie and two losses against the default
+  Claude Code setup. The comparison does not isolate any single instruction.
+
+**Proposed response:** Inspect the first consequential choice and whether its effect survives into the result.
+Track traceability separately. A better explanation can accompany the same bad experiment.
 
 ## InnovationEval: Performance Claims Can Replace The Research Objective
 

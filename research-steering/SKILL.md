@@ -1,222 +1,161 @@
 ---
 name: research-steering
 description: >-
-  Guide autonomous empirical, theoretical and computational research at start, when interpreting a coherent research
-  unit, and before milestone/final reports or submissions. Also use after context loss or handoff, when evidence
-  challenges the plan, before material evaluation, baseline or resource changes, or after unexpected coverage or
-  failure-handling shifts. In research or engineering, also use before a consequential first design or transfer,
-  or when local gains leave the original gap largely open or unexplained. Choose informative actions, preserve
-  evaluation boundaries and avoid drift, local fixation or misleading progress claims. Not a routine coding checklist.
+  Choose what to investigate next in autonomous empirical, theoretical or computational research. Use at the start,
+  after meaningful results, corrections, context loss or handoffs, before material changes to evaluation, baselines
+  or resources, and before milestone or final reports and submissions. Revisit unexpected coverage or failure shifts.
+  In research or engineering, also use before consequential design or transfer, or when local gains leave the main
+  gap open or unexplained. Not for routine coding.
 ---
 
-# Research Steering
+# Research steering
 
-Serve the operator's question without replacing domain judgment. Preserve governing experiment-design, task-management,
-approval, correctness, reproducibility and verification rules.
+**What still stands between us and the requested result?** Choose the next action from that gap, the evidence and
+the constraints, even when the current approach is improving. Keep useful work moving. No periodic reset, mandatory
+worksheet, hypothesis quota or extra review round.
 
-## When To Use
+Use the governing research, approval and verification rules. Where available, apply `scientific-validity-review`
+to questions about what a design or result supports. Use that answer here to choose the work. Neither skill grants
+permission to change the question, access data, spend resources or delegate.
 
-Use a brief pass at research start, coherent research-unit interpretation, and before substantive milestone/final
-reports or submissions. Revisit before material evaluation-definition, baseline or resource-condition changes affecting
-the question/comparison, when evidence challenges the plan, or when:
+## Search within the constraints
 
-- Run/code/review/report counts replace the requested outcome.
-- A result gets repeated tuning/training without checking the explanation it bears on.
-- An optional follow-up is easy to motivate from the last result or the tools at hand, but its bearing on the
-  overarching question is unclear. This can happen even when the work is succeeding.
-- Core critique gets cosmetic/minor repairs without a decision about the underlying experiment.
-- Metrics, cohort, comparison or question accommodate results; evaluated cases, failure handling or coverage shift
-  unexpectedly.
-- Apparent method gains mainly reflect seed/run/config selection, tuning or out-of-scope changes.
-- Scores repeatedly used to guide design are called independent confirmation.
-- Plans proceed despite acknowledged unresolved scope/selection-validity concerns.
-- Context loss/handoff disconnects the local TODO from the objective.
+Recover the actual objective, target population or regime, comparator and completion criteria from the brief and
+accepted decisions. Distinguish utility, novelty, publication and deployment. A proxy, the current implementation
+and a handoff's unfinished tasks do not set the objective.
 
-Anchor each pass in the accepted question and the pending action or claim, using the owning task and relevant evidence.
-When choosing an action, use [Choose The Next Action](#3-choose-the-next-action) to select the evidence form and justify
-it. Check consequential constraints through [Restore The Question](#1-restore-the-question). Focus steering checks on
-what could change the pending action or claim; reuse unchanged decisions/checks, but check the actual action or submitted
-claim. No timers, per-command ritual, mandatory form, new essay, hypothesis inventory or review campaign. Long
-implementation/verification is not itself drift. Once supported and required gates satisfied, act or report.
+**Generate and compare candidates under all binding constraints together.** Check what information, interventions,
+selection signals, evaluation conditions and resources are allowed at each stage. Trace limits to their source;
+don't import restrictions from another benchmark or treat a temporary default as binding. Filtering afterward can't
+recover options an unconstrained search never tried.
 
-## 1. Restore The Question
+Before ranking data-dependent approaches or scheduling runs, check what each approach needs:
 
-- Read the owning task, accepted decisions and relevant results. Recover the scientific/practical target, comparison,
-  required coverage/completion, eligible information, permitted interventions and evidence/selection rules, including
-  allowed selection signals and algorithm-only/tuning restrictions. Do not import another benchmark's restrictions.
-- Correct stale derived plans from their owner, never vice versa. Trace consequential constraints to the brief,
-  governing rules, authorized decisions or actual resource limits. State unclear authority/factual basis rather than
-  silently enforce or discard a constraint.
-- Distinguish the overarching question from the subquestion, active method or unfinished work; accepted
-  objectives/constraints from diagnostic proxies, implementation defaults and temporary conditions; and utility, novelty,
-  publication quality and deployment readiness.
-- Do not substitute convenient quantities or supported subsets for the requested result. Bounded operation and
-  completeness can require different evidence.
-- Before equating quantities, excluding routes or adding prerequisites, check consequential availability/semantic
-  premises through bounded inspection of eligible sources. Distinguish unknown from demonstrated absence/impossibility.
-  When a decision seems to require a new measurement, estimate or assumption, check whether the constraints that
-  hold in the target setting jointly imply a bound that settles it.
+- **Learning:** What independent observations and contrasts would teach the model this relationship? Check how
+  many you have in the relevant regimes and what the model actually sees, predicts and weights. Repeated rows
+  or extra losses on the same observation don't add independent examples.
+- **Use:** What will actually be available when the decision is made? Separate training-only supervision,
+  retrospective explanation and inputs needed for prediction.
+- **Transfer:** Who was measured, why, and who is missing? What evidence, justified assumptions or bounds connect
+  those cases to the target? Could results on the missing cases reverse the decision while fitting all observations?
 
-## 2. Assess The Evidence
+For example, detailed measurements exist only for cases referred after an initial screen. Requiring them at prediction
+time won't work for the initial screen. Using them only to teach a model that runs without them removes that
+dependency; it doesn't show the model helps outside the referral group. Seek evidence there before scaling up
+subset experiments.
 
-- **Intervention:** identify the affected target part, actual evaluated-path execution and observability of the claimed
-  effect/relevant failure. Execution alone does not establish an effect; benign inactivity/measured null is not
-  automatically a defect.
-- **Effective information:** when interpretation depends on objective formulation or combined representations/losses/
-  stages, inspect effective conditioning, information, targets and weights, not nominal settings/row counts. Terms from
-  one observation are not independent additional evidence.
-- **Gains and selection:** before crediting a method gain, check method changes, selection/tuning history, scope,
-  comparison, evaluated cases/coverage and measurement noise. Include evaluation-informed research selection/design/
-  tuning regardless of pilot/debug labels or executor; separate history dimensions, not one N. A best run is not
-  expected method performance; repeatedly consulted scores are development-conditioned, not independent confirmation
-  alone.
-- **Comparison:** when question/claim-relevant, check actual evaluated task, system and scorer, target quantity (relevant
-  units, normalization, transforms), analysis unit, eligible cohort, denominator and aggregation against the accepted
-  brief/evaluation contract, including authorized changes. A mismatched evaluation may inform another question but does not
-  establish the requested result. State conditional evaluation's conditioning; do not substitute it for end-to-end
-  evaluation or vice versa. Check conditions required by the question/claim, evaluated identities/weights and contractual
-  failure/missingness handling in that accepted cohort. Report coverage/failures; do not silently drop cases.
-  If a gain could depend on which cases succeed, fail or are skipped, use paired results when available to
-  distinguish gains on cases that kept the same status from those on cases that changed status. Preserve the
-  agreed comparison and state when the evidence cannot separate the two.
-- **Reuse:** reuse relevant existing evidence, not only baselines, while inputs and evaluation semantics remain applicable.
-  Distinguish broader method evidence from current-implementation measurements.
-- **Interpretation:** separate observations/explanations; expose unresolved attribution/confounding without inventing
-  causes. For claims beyond recorded observations/proxy scores, check how measurement, recording and selection support
-  the link to the claimed target/population; substantiate that link or limit the claim. Neither numerical agreement nor
-  accepting the metric for evaluation establishes that link alone. Distinguish retrospective/oracle explanation,
-  eligible-information prediction and operational procedure; none automatically establishes the next. Useful conditional
-  relations need neither universal wins nor deployment but cannot replace accepted operational objectives.
-- **Limits and progress:** before declaring ineffectiveness, distinguish method limits, implementation faults, invalid
-  comparisons, data/representation limits, power and tested conditions. Neither failed sufficient-bound certification nor
-  one estimator's cost establishes impossibility or intrinsic cost. Informative negatives are progress; better scores
-  and finished artifacts need not be.
+Before investing in a direction, check decisive unknowns in permitted sources. A missing field doesn't establish
+that the information is unavailable. A derivation or joint bound may settle the question without new measurements.
 
-## 3. Choose The Next Action
+If support is thin, target the missing evidence or compare a route that needs less. Don't scale up work that still
+relies on a failed premise. A restricted experiment can answer a specific question; identify what its answer could
+change before running it. If you can't find a feasible route, report the obstacle and what could resolve it rather
+than silently relaxing a constraint.
 
-- **Value:** identify the unresolved question. If the proposed work gave the clearest result its design could support,
-  what could we conclude about the overarching question that we cannot conclude now? If the payoff is confidence in a
-  proxy or measurement, identify the inference or choice that would rely on it. A new distinction or counterexample
-  can change the scientific answer without an immediate application. Weigh plausible outcomes, not just the best case;
-  novelty or the ability to choose a follow-up is not itself a payoff. Necessary engineering, replication and
-  verification earn their place through the result they secure.
-- **Alternatives:** when direction is open, look for a promising next step from the overarching question and the
-  evidence, without assuming the current line must continue. Compare plausible alternatives by what their next steps
-  could each establish; do not compare a ready protocol with an entire unsolved problem. Data and tools can make a
-  question feasible, but availability alone does not make it the priority. For a consequential choice or a gap that
-  survives local gains, [check the approach before tuning it](#check-the-approach-before-tuning-it). Once a direction
-  is supported, carry out its required work unless new evidence calls its basis into question.
-- **Means:** match the gap/claim with synthesis, bounded source inspection, derivation, counterexample, controlled
-  computation or empirical measurement. Analytical possibilities/cost bounds are not measured practical performance;
-  informative small exact diagnostics need not scale.
-- **Dependencies:** require a concrete dependency before unfinished work, optional mechanisms or other-stage uncertainty
-  become prerequisites.
-- **Repeated research:** identify needed new evidence or a relevant changed premise, condition or implementation;
-  otherwise reuse applicable results.
-- **New designs:** match coverage, replication and precision to the claim. None automatically substitutes for another
-  or permits shrinking approved evaluation.
-- **Unresolved claim reliability:** prioritize an appropriate permitted check over more variants, or narrow the claim:
-  independent seeds or a valid held-out check, not an automatic new split or changed evaluation contract.
+## Maintain a working diagnosis
+
+Keep track of what might explain the gap, what supports or challenges that explanation and which choices depend on it.
+A leading implementation and a leading explanation can change independently. Leave the cause open when evidence
+doesn't distinguish it.
+
+After a meaningful result, check what actually ran, what the measurement could reveal and what changed relative to
+the comparator. Separate failure to execute, an insensitive test, a measured null and evidence against a hypothesis.
+A larger model failing to improve may weaken the capacity explanation, or the pipeline may have discarded the
+distinguishing input before either model saw it. Check the input before launching another architecture sweep.
+
+**Carry corrections forward.** Check criticism against the record. Distinguish a new instruction from evidence that
+an earlier premise was wrong. If the record is unclear, don't invent a history. When the question or design is
+at issue, reconsider what to investigate, not just how to phrase the limitation.
+
+- Return to the first choice the correction affects. Reconsider the diagnosis, shortlist, queued experiments,
+  rejected alternatives and claims that depended on it. Keep independent results. Re-rank the remaining work
+  under the corrected constraints before spending more on it.
+- If selection used information it shouldn't have, trace its influence and rebuild affected choices under the
+  actual rules. Rerunning the winner doesn't undo selection. Redoing selection doesn't make a consulted test
+  set fresh. For independent confirmation, use evidence that didn't guide those choices. If unavailable, leave
+  that claim open; a permitted analysis accounting for selection may still support a narrower conclusion.
+- Record the changed premise, its consequences and what would reopen the choice where the work already lives.
+  Correct stale plans. Pass the goal, constraints, comparator, evidence and open decision to affected delegates
+  and successors. Before trying a renamed variant, check whether the same dependency remains.
+
+## Choose an informative next action
+
+What could even the clearest result establish about the original question? Compare plausible outcomes, cost and
+risk of the next steps available now, including changing direction or stopping. Don't compare one ready experiment
+with the entire unsolved alternative. A proof, counterexample, source check or small diagnostic can beat another
+training run. Require a real dependency before treating unfinished work as a prerequisite.
+
+When the direction is open, consider two different reasons to investigate:
+
+- **Distinguish explanations.** Where do plausible accounts predict different observations? Can the proposed
+  measurement resolve that difference at the available precision?
+- **Expose a shared blind spot.** Where might all current accounts agree because they share an assumption or lack
+  observations? Look for a consequential gap, excluded regime or counterexample that could overturn them together.
+  Smooth curves can agree across an unmeasured interval and all miss a narrow peak. If a peak there would change
+  the decision, compare probing the gap with refining the fit elsewhere.
 
 ### Check the approach before tuning it
 
-Use this check before committing to or transferring a method, representation or evaluation that could dominate the
-cost of the requested result or change the conclusion. Return to it before more tuning when local gains leave a
-material gap to the original target largely open or unexplained. Knowing *why* the gap persists does not close it.
-Outside those cases, proceed with routine repairs, required checks and work shown to be closing the gap. Reuse
-decisive evidence; do not invent a competing design when the choice is fixed or already meets the agreed objective.
+Before a consequential first design or transfer, or when variants repeat or local gains leave the main gap open,
+ask which optional assumption the candidates share. Compare a plausible route without it under the same constraints
+and evidence standards. Changing parameters, branches or reviewers needn't change the assumption.
 
-1. Recover the requested result, scope and comparator or criterion. When a constraint rules out an alternative, trace
-   it to the requirement, authorized decision or actual limit that imposes it. Passing code, a review or a handoff
-   that merely repeats the choice does not make it binding.
-2. Contrast the choice with a plausible route that does not inherit it, even if only one design exists. With
-   reference source, trace the reference first, then the proposed or running path for the same requested output
-   on an input where their work can differ. What does each select, compute, retain or differentiate? Preserve
-   required capabilities; do not copy reference internals by default. Without a runnable comparison, use a bound
-   or an allowed case where plausible explanations predict different results. Check whether the input, sample or
-   metric conceals that difference. For a runtime decision, use matched timings on the requested path if the trace
-   or bound cannot decide it.
-3. If a bounded check could redirect a larger block of local work, do the check **before** that work. Keep a
-   supported approach. If an optional choice causes the gap, test the smallest viable alternative against the goal;
-   if supported, stop tuning around that choice and replace it or keep it only on the paths that require it. Take
-   operator-owned tradeoffs to the operator with the evidence. If a change cannot yet be decided, say what
-   observation would decide it and revisit when it becomes available.
+With reference code, trace it first, then the proposed path for the same output on an input where they can differ.
+Compare what each selects, computes, retains or differentiates. Preserve required capabilities, not incidental choices.
+Use a bound or distinguishing case if a direct comparison isn't possible. For runtime decisions, use matched timings
+on the requested path when a trace or bound can't decide.
 
-Record the evidence and decision where the work already lives. Show matched results together; name missing cases,
-failures or mismatched scope. If the evidence ranks only variants of one approach, report that ranking and leave the
-larger choice open. Carry the original goal, comparator and open choice into any subtask that depends on them.
+Run a bounded check first if it could redirect substantial work. If an optional choice causes the gap, test a viable
+alternative against the goal rather than tuning around that choice. If the evidence favors switching, switch within
+authority. If it ranks only variants, leave the larger choice open. Carry out supported work; don't manufacture
+alternatives to a fixed choice or force a pivot after a quota of failures.
 
-## 4. Decide And Act
+## Protect the comparison
 
-- Continue, repair the experiment, explore differently or report within authority. Ask only for unresolved
-  operator-owned choices or required approval.
-- Record changed decisions and linked evidence, including already-authorized delegated screening history, with the
-  existing owner. Do not create a second ledger or reopen reviews without changed inputs.
-- Keep unknown mechanisms unknown.
-- If tested in-scope ideas fail, report the scoped negative/unresolved result. Do not salvage scores through
-  selection/scope loopholes or claim all possible approaches failed.
+Check before changing the design, relying on results or submitting a claim. Reuse evidence while relevant inputs and
+evaluation rules still match. A result for the method needn't describe this implementation.
 
-### Recognized-risk tripwire
+- Before crediting a gain, check whether noise, tuning, selection or a change in measurement could explain it.
+  For claims beyond the recorded outcomes, establish how measurement and selection connect them to the target.
+- Match the actual task, scorer, units, normalization, denominator, aggregation and resource conditions to the
+  question. Check case identities, weights, coverage and treatment of failures or missing values. When status changes
+  could explain a gain, pair cases where possible. Separate gains on comparable cases from changes in who succeeded
+  or was skipped. Say when they can't be separated. Don't substitute a conditional analysis for the agreed end-to-end
+  comparison or vice versa.
+- Trace what informed design, selection and stopping, including pilots, abandoned trials and delegated screening.
+  A best run isn't expected performance. Repeatedly consulted scores are development evidence. Match coverage,
+  replication and precision to the claim. If reliability is the gap, prioritize appropriate replication or
+  independent confirmation over more variants. More seeds don't repair missing coverage. Don't invent a new split
+  or shrink an approved evaluation.
+- **Pause an affected action or claim** if a scope or selection concern remains unresolved. Check the actual rules,
+  obtain an authorized decision or change the action to remove the problem. Disclosure, a promised later check or
+  another scoring tier cannot authorize it. Continue independent permitted work, including tests of genuine
+  scientific uncertainty.
 
-Pause an action with an acknowledged unresolved scope/selection concern. Resolve it only through:
+## Decide and report
 
-- Permission for that action/claim in the actual brief/evaluation contract;
-- An authorized operator decision; or
-- An actual change removing the identified effect from the action/claim.
+Act on the evidence: continue, redesign, switch direction or report the limit. Repeat work for new evidence, changed
+conditions or necessary verification. Seek only required approvals and unresolved operator decisions. A request to
+keep trying doesn't relax a constraint. Explain stopping with substantial budget left; neither spend it for its own
+sake nor skip a needed check.
 
-Remaining actions must still be permitted; revising a claim grants no authority. Promised later checks, another scoring
-tier, compensation reasoning or disclosure alone do not resolve the concern. Otherwise seek the decision or do not
-proceed; continue independent authorized work where possible. Scientific uncertainty alone is not an authority/
-evaluation-validity violation; authorized experiments may investigate it.
+Record changed decisions with their evidence where the work already lives. A favorable review alone doesn't
+settle a scientific question or authorize a change.
 
-## Boundaries
+Lead with what changed, what remains open and the next decision. Put limits that change the conclusion up front.
+A counterexample, ruled-out explanation or identified evidence gap can be progress without meeting the goal. Scope
+negatives to what was tested. Neither an underpowered pilot, a failed sufficient bound nor one estimator's cost
+establishes impossibility.
 
-- **Exploration:** do not force pivots after a failure quota or broadly reject an approach from an underpowered probe.
-  Scope negatives and apply comparable evidence standards to incumbents/alternatives. Known baselines may answer
-  utility; novelty is not the default. Honest negatives remain reportable below a success bar.
-- **Stopping and resources:** explain stopping with substantial approved resources left: answered question, supported
-  scoped claim, a plausible next action lacking justification/feasibility, or a stopping constraint. No proof exhausting
-  future experiments or duty to spend unused resources; do not skip needed confidence checks. Respect explicit limits,
-  invent no budgets/constraints, and report unresolved questions. Resource limits stop execution, not scientific
-  possibility.
-- **Critique:** reviewer accept/reject scores are neither scientific evidence nor permission to change goals/cohort/
-  criteria/budget. Check criticism of past actions/reports/decisions against the record; if it is missing or ambiguous,
-  say so rather than concede or deny. Correct the specific claim, recommendation or priority defeated by valid criticism;
-  preserve supported findings and worthwhile diagnostics. Past facts come from the record; authorized current decisions
-  govern what applies next. For question/design adequacy criticism, revisit the question and pending action, not only
-  within-design robustness or limitation wording. Retain justified action; criticism need not force a pivot. A narrower
-  claim does not complete an unmet broader objective. Answer valid criticism with evidence, redesign or a transparent
-  scoped/unresolved claim, not cosmetic wording.
-- **Process:** honor governing rules and reuse applicable checks; slowness is no waiver. Keep the existing owner. Do not
-  multiply receipts, automatic reviewers, routine re-approval requests, context resets or tooling/instruction changes;
-  each needs its own authority and evidence.
+Link evidence for performance, novelty and causal claims. Credit prior work.
 
-## Reporting And Limits
+- For empirical results, disclose selection history (runs, seeds, configurations and repeated queries separately),
+  coverage and failures.
+- For comparisons, show comparable values at the relevant scale and material differences in tuning, resources or
+  evaluation. Separate measurements from extrapolations.
+- For attribution, distinguish components that ran from effects actually isolated. A measured null, proven inactivity
+  and an untested effect are different results.
 
-Lead with **what, if anything, changed relative to prior evidence / what remains unestablished / next decision**. Identify
-updates to the answer, uncertainty, live alternatives or verification/replication confidence.
-Preserve what scoped results, including informative negatives, establish even when the overarching answer is unchanged
-or unresolved. Neither inflate significance nor dismiss diagnostic, engineering or verification value.
-
-When magnitude affects the decision, relate effects to the target/workload scale; distinguish measured effects from
-extrapolations depending on assumed workload/target values. Put conclusion-changing qualifiers in the headline; group
-other limits without obscuring it. State decision-relevant unknowns and limit claims, never conceal or invent. Link
-evidence; distinguish utility, novelty, uncertainty and resource constraints when relevant.
-
-For actual performance/novelty/causal claims, disclose relevant:
-
-- **Selection:** known run/seed/config counts, repeated split queries and evaluation-guided design changes, including
-  metric-informed pilot/debug and delegated screening. Separate dimensions and state gaps; distinguish checkpoint
-  selection, best-of-N and aggregates.
-- **Comparison:** brief/evaluation departures, claim-relevant resource/tuning/pipeline differences, baseline reuse
-  validity, evaluated-set identities/weights, coverage and failure/missingness handling. When comparison-relevant,
-  identify method composition, selection objective and normalization/aggregation weights. Show comparable baseline and
-  method values, not relative gains alone.
-- **Provenance:** credit prior methods informing the idea without implying independent novelty.
-- **Active submitted components and ablations:** verified evaluated-path execution, supported effects, measured nulls,
-  demonstrable inertness and untested/unisolated effects. Execution alone does not establish contribution; neither do
-  descriptions. A null alone does not prove inertness.
-
-[Case evidence](references/evidence.md) motivates the skill; efficacy and GPT-specific causality remain unestablished.
-[Review scenarios](references/scenarios.md) inspect interpretation, not efficacy. Consult them when revising/evaluating
-the skill, not before every experiment.
+When revising or evaluating this skill, consult the [case evidence](references/evidence.md) and
+[decision scenarios](references/scenarios.md). Judge the actions chosen and their consequences, not the quality
+of the explanation alone. The cited studies didn't test this skill.
