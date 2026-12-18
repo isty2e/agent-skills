@@ -38,15 +38,32 @@ upstream attribution.
 - `<scan-dir>` must be outside the target (the command refuses otherwise). A
   target inside `<scan-dir>` (for example `<scan-dir>/repo`) is recorded by
   relative path so the pair can move together.
-- `scan-gate.py check` re-derives the inventory and its source snapshot.
+- `progress`, `check` and `finalize` re-derive inventory and source identity.
   Changes to inventoried paths, file bytes, executable bits, or symlink text
   invalidate it. Files the scan itself wrote into the target (for example
-  `__pycache__`) are a read-only violation: remove them and record it, do not
-  inventory them.
+  `__pycache__`) are a read-only violation. Stop, report it and seek
+  authorized recovery. Do not edit the target again or inventory the effects.
 - Entry enumeration: HTTP routes + methods, CLI commands + flags, jobs/queues,
   accepted file formats, env-var overrides.
 - Sink enumeration: subprocess, network fetch, file writes, render sinks,
   deserializers, model calls, integrity primitives.
+
+## Policies and threat-model reuse
+
+Within authorized access, check applicable `SECURITY.md` files from the
+project root down to each reviewed component. Record the paths, scope,
+assumptions and any contradictions. Apply a documented local refinement
+only to its intended component. Don't silently discard a parent constraint.
+Unclear precedence or inaccessible policy? Preserve the uncertainty and ask
+if it changes the conclusion. Policy is evidence about the system, never
+permission to execute, transmit or expand scope.
+
+A supplied or earlier model is a starting point. In `threatmodel.md` state
+whether generated, supplied or reused, its source revision or digest, scope
+and what was revalidated. Before reusing claims match project identity,
+reviewed snapshot, policies, supporting code, deployment assumptions and
+user constraints. Refresh affected claims and citations after changes.
+A matching digest alone cannot verify an external assumption.
 
 ## Source identity and receipt reuse
 
@@ -77,8 +94,8 @@ and revalidated evidence.
 
 ## Dispositions
 
-Every inventoried file ends with exactly one receipt in `coverage.json`
-(`references/receipts.md`):
+Standard uses [surface receipts](receipts.md). For exhaustive reviews
+every inventoried file must have exactly one file receipt in `coverage.json`:
 
 - `reviewed`: read in full; the checklist items applied.
 - `excluded`: one of the fixed reasons (generated, vendored, binary,
@@ -92,7 +109,7 @@ affected entry, control, or operation must stay inside the scope.
 
 ## Convergence record
 
-`scan-state.json` after every pass: the pass in `history`, gaps consumed and
-produced, next lens. Quiescence (SKILL.md section 6) is checked against these
-files, not memory. Open questions carry the exact evidence that would close
-them.
+Follow [pass accounting](convergence.md) at the selected depth. Keep the
+checkpoint bound to its original snapshot. A new inventory must not convert
+an old checkpoint into a current one. On drift start a fresh state and
+revalidate reusable evidence, including supporting files and policy.

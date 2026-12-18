@@ -8,10 +8,21 @@
   "properties": {
     "snapshot_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
     "reviewed_files": {"type": "array", "items": {"$ref": "#/$defs/fileReceipt"}},
+    "surfaces": {"type": "array", "items": {"$ref": "#/$defs/surface"}},
     "supporting_files": {"type": "array", "items": {"$ref": "#/$defs/supportingFile"}},
     "unresolvable": {"type": "array", "items": {"$ref": "#/$defs/unresolvable"}}
   },
   "$defs": {
+    "surface": {
+      "type": "object",
+      "required": ["name", "paths", "note"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "pattern": "\\S"},
+        "paths": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "note": {"type": "string", "pattern": "\\S"}
+      }
+    },
     "checklistItem": {"enum": ["injection", "authz", "egress", "path", "parsing", "render", "upload",
                                "secrets", "dos", "model-io", "integrity", "config"]},
     "fileReceipt": {

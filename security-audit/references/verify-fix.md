@@ -8,9 +8,11 @@ modify the repository.
 
 ## Inputs
 
-The original finding (from `findings.json` or supplied), the target checkout,
-and the mode: `standard` (may run the reproducer and tests, read-only) or
-`static` (source reading only). Default `standard`.
+Use the original finding (supplied or recorded), the intended checkout and
+the [execution policy](poc-policy.md). Default to `static`. The older
+`standard` verification request means consider runtime checks if authorized;
+it does not grant execution rights or select audit depth. Never treat an
+explicit request for static verification as permission to run code.
 
 ## Method
 
@@ -23,11 +25,12 @@ and the mode: `standard` (may run the reproducer and tests, read-only) or
 3. Trace the original path through the current implementation. Check the
    nearest control, equivalent paths (siblings, alternate encodings, aliases),
    and plausible bypasses the fix might have left open.
-4. In `standard` mode, run the original reproducer, a focused regression check,
-   and one legitimate-behavior check, without modifying the repository. Under
-   the PoC guards (`references/poc-policy.md`).
-5. In `static` mode, cite the source evidence for each gate and state that
-   runtime checks were not performed; do not count them as passed.
+4. If runtime evidence is needed and authorized, verify isolation and run
+   the relevant existing regression and a legitimate-behavior control on
+   the disposable copy. Record the checks and their actual outcomes.
+5. Otherwise cite the static evidence and say which checks did not run.
+   If the request requires execution or a decisive observation is missing,
+   return `inconclusive` even if the source looks correct.
 
 ## Result contract
 
@@ -35,7 +38,7 @@ One result per finding, in the requested order:
 
 ```json
 {"results": [{"id": "...", "status": "fixed|still_vulnerable|inconclusive",
-              "evidence": "specific source, exploit, test, or proof-gap evidence"}]}
+              "evidence": "specific source, test, or proof-gap evidence"}]}
 ```
 
 - `fixed`: evidence proves the boundary is closed and legitimate behavior

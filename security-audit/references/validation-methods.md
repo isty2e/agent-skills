@@ -101,6 +101,7 @@ counterevidence changes the disposition rather than becoming a method score.
 
 - Do not imply runtime validation that did not happen.
 - Do not treat a setup/build failure as counterevidence; record the proof gap.
-- Prefer a disposable copy for builds and harnesses; keep the target read-only.
-- Do not abandon a long check with signs of progress without inspecting status.
+- Require explicit authority, verified isolation and a disposable copy for
+  all execution. Follow [execution receipts](poc-policy.md); never extend
+  resource limits or run a blocked check to improve confidence.
 - Keep commands bounded, non-interactive, and scoped to the candidate.

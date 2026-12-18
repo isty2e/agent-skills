@@ -26,13 +26,28 @@ defaults to either side.
    `not_applicable` (evidence + reason, kept for re-examination), or
    `deferred` (proof gap + what would close it).
 
+## Standalone triage
+
+For a supplied list, assess each item against the authorized snapshot without
+starting discovery, imposing convergence or changing the supplied records.
+Preserve input order and multiplicity, including duplicate or absent IDs.
+Return the input position, supplied ID if any, provenance, disposition,
+supporting and contrary evidence, confidence and any proof gap for each.
+A shared investigation can support multiple answers; an ID collision cannot.
+
+Use the same disposition and evidence standards as above. Keep malformed,
+out-of-scope or unverifiable entries visible with the reason, rather than
+silently dropping or rejecting them. For a blocked item continue independent
+items. Apply [execution policy](poc-policy.md) to each check. State what
+was supplied, rechecked or left open. No repository-wide assurance.
+
 ## Proof-gap handling
 
 - Missing deployment evidence (firewall, neighboring services): lowers
   confidence, never kills a source-backed path and never raises severity.
-- Untestable sink (another owner's host, shared infra): mark `deferred` and add
-  a `coverage.unresolvable` record naming the candidate, the exact test that
-  would close it, and why it was not run.
+- Untestable boundary: mark `deferred` with the missing observation and
+  why it was not obtained. For a scan, link a `coverage.unresolvable`
+  record. Never cross a permission boundary to close a question.
 - Re-examination on convergence passes asks only: "was the counterevidence
   really dispositive?" New evidence required to reopen; same reasoning is not
   a new pass.

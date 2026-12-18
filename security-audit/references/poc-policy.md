@@ -3,9 +3,21 @@
 Modified for security-audit. See [NOTICE](../NOTICE) for licensing and
 upstream attribution.
 
-PoCs turn a hypothesis into a validated finding or kill it. They also cause
-real effects, so they run under these rules — no exceptions. The same rules
-cover any execution of target code: builds, tests, imports, debuggers.
+The original stays read-only in all modes. Test execution is a separate
+decision. In `static` mode never run or import target code, including
+discovery, setup, build hooks and tests. Reviewing a supplied test log does
+not count as running the test.
+
+In `isolated` mode name the question, the smallest relevant existing check,
+the expected distinguishing observation and the legitimate behavior that
+must still work. Confirm the operator authorized this execution and cost.
+Inspect startup, fixtures, subprocesses and cleanup first. A path supplied
+by the repository is not permission to execute it. If existing evidence
+already settles the question, don't rerun a suite for reassurance.
+
+Apply **all** the controls below before any target execution, including
+builds, imports, tests or instrumentation. The gate validates records; it
+is not an executor or sandbox.
 
 ## Allowed
 
@@ -55,17 +67,40 @@ cover any execution of target code: builds, tests, imports, debuggers.
 - Persistent effects: no new accounts, keys, files outside scratch, or
   configuration changes as a side effect. Clean up and verify.
 
-## Evidence pattern (BMP amplification)
+## Execution receipts
 
-1. Establish the candidate, pinned decoder version and intended observation;
-   prepare the crafted input in private scratch.
-2. Verify the sandbox and its canaries under the controls above before running
-   the target's exact decode pattern (`Image.open(...).convert("RGB")`).
-3. Record what actually happened: exit/crash, peak RSS, observed boundary and
-   unresolved consequences. A resource limit killing the process is not proof
-   of an exploitable crash outside that limit.
-4. Retain input, commands, versions, sandbox/preflight evidence, resource limits
-   and useful results; remove disposable artifacts and verify cleanup.
+Record each planned check's disposition in `scan-state.json` → `checks`.
+Use a unique ID, matching the planned ID for a required check. If an
+authorized retry is needed, retain the prior receipt, give the retry a new
+ID, and record the substitution and reason in the pass note. Update the
+corresponding `required_checks` entry, never just drop it.
 
-A PoC that cannot run under these guards does not run; the candidate stays open
-with the exact unrun test recorded.
+For a check that never started:
+
+```json
+{"id":"round-trip","test":"Existing export/import round-trip test",
+ "outcome":"blocked","observation":"Network isolation could not be verified; not run."}
+```
+
+If target code ran, include these additional fields:
+
+- `approval`: scope and provenance of authorization, without private identifiers.
+- `snapshot_digest`: reviewed source identity verified against the copy before
+  execution. Verify dependencies, runtime, configuration and any supporting
+  files separately. Keep private preflight evidence outside the sandbox.
+- `preflight`: evidence for each required control above, including the actual
+  resource limits, canaries and the verified configuration.
+- `cleanup`: what was discarded and how cleanup was confirmed. If uncertain,
+  stop, disclose remaining effects and resolve before claiming completion.
+
+`test` identifies the check and environment. Record the expected and actual
+observation and its limits. Use `passed` or `failed` only for a reached,
+inspected assertion. An assertion failure can be useful evidence; the
+exit code alone does not decide a finding. Use `inconclusive` for setup
+failure, timeout, empty selection or an ambiguous observation after launch.
+Neither `blocked` nor `inconclusive` is proof for or against a candidate.
+Preserve the missing check as a gap if material. Keep credentials, raw
+payloads, private paths and unsanitized logs out of all artifacts.
+
+For standalone triage or fix verification report the same facts alongside
+the relevant result; no full scan directory is required.

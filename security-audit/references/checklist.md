@@ -3,11 +3,12 @@
 Modified for security-audit. See [NOTICE](../NOTICE) for licensing and
 upstream attribution.
 
-For every in-scope file, walk this list. Each item ends in a disposition:
-finding candidate, verified control, or inapplicable (one line why). Sibling
-code (routes sharing a dispatcher, parsers sharing a helper, render paths
-sharing a template) is always in scope for the item. The id in parentheses is
-what a file receipt lists in `items`.
+Walk this list for each selected surface (each in-scope file for exhaustive
+review). Distinguish a candidate, verified control, inapplicable item and
+unanswered question. Record applied item IDs on full reads. Group related
+inapplicable items in the note where the reason matters. Record gaps rather
+than treating an unchecked item as inapplicable. Include related sibling code
+within the authorized scope; identify further evidence needed outside it.
 
 1. **Command/code injection** (`injection`). `subprocess`/`os.system`/`eval`/`exec`/template
    expansion. List form or shell string? Every argument traced to its source;

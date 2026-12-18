@@ -3,39 +3,47 @@
 Modified for security-audit. See [NOTICE](../NOTICE) for licensing and
 upstream attribution.
 
-The scan ends when the evidence says so, not when a pass count says so.
-`scripts/scan-gate.py check` enforces the mechanical parts.
+Record one entry per completed pass in `scan-state.json`. Use the actual
+`lens`, counts and a concise `note` explaining evidence, decisions and any
+change of authority. Rotate lenses, never repeat a lens consecutively.
 
-## State
+```json
+{"pass":1,"lens":"forward","new_findings":0,"new_rejections":1,
+ "new_questions":1,"opened_gaps":["q-001"],"consumed_gaps":["q-001"],
+ "note":"The supplied round-trip record answered q-001; rejected import-result."}
+```
 
-`scan-state.json` (`schemas/scan-state.schema.json`), rewritten after every
-pass:
+- `finding_ids` lists the new reportable candidate IDs counted by
+  `new_findings`. Retain historical IDs even after re-examination. A repeat
+  observation alone is not new.
+- `opened_gaps` identifies all `new_questions`, including work resolved in
+  the same pass. Omit either ID array only when its count is zero.
+- Carry each open item in `gaps` with its evidence, owner pass and closure
+  criterion. On closure record its ID in `consumed_gaps` and disposition
+  in the note. For a narrower successor open a fresh ID. A closed
+  `candidate:<id>` needs the corresponding three receipts, even for rejection.
+- `progress` permits new mid-pass gaps. Before closing a pass include them
+  in that pass's accounting. Reconcile saved evidence, not just counts;
+  a missing question is not proof of closure.
+- Set `next_lens` for a planned continuation. See
+  [status and time](status-and-time.md) for interruption and limits.
 
-- `history[]`: one entry per completed pass, numbered from 1, each with one
-  `lens`, `new_findings`, `new_rejections`, `new_questions`, `consumed_gaps`,
-  and a `note`. Two lenses means two passes.
-  `new_questions` counts newly opened work (questions, deferred surfaces, or
-  rejection rechecks), including work resolved during that same pass; an
-  empty final gap list does not turn that count into zero.
-- `gaps[]`: open work, each with `id`, `kind`
-  (`question|deferred|surface|rejection-recheck`), `what`, `closes_when`, and
-  `owner_pass`.
-- `next_lens`: the lens the next pass will apply.
-- `status` and `time_allowance_minutes`: `references/status-and-time.md`.
+## Standard
 
-Stable IDs across passes: findings `sink-rule`, gaps `q-NNN` / `surface:<path>`
-/ `recheck:<finding-id>`. Re-reporting an existing ID is not new.
+Review the requested surfaces, related dependencies and material open
+questions. A full pass over the selected work can suffice even if it added
+findings. Additional passes need a concrete question. Finish only after at
+least one substantive pass, with no pending work, explicit limitations,
+[coverage and candidate receipts](receipts.md) and matching findings.
+No fixed point or whole-inventory claim. For a diff account for every
+changed path, including deletions.
 
-## One pass
+## Exhaustive
 
-1. Consume every gap owned by this pass. Each ends as: finding, rejection
-   (reason + evidence), or a new gap with a narrower `closes_when`. Gaps may
-   split; they may not silently vanish.
-2. Apply this pass's lens to the surfaces it covers (see Lenses).
-3. Append the pass to `history` with its counts.
-4. Regenerate the gap list from: open questions, deferred items, unreviewed
-   files from coverage, and re-examination of rejections whose counterevidence
-   was not a decisive control check.
+Use the same pass accounting, plus the following rules. Each pass consumes
+its assigned gaps, checks related paths, records new work and revisits
+unresolved file receipts. Unreviewed files and inconclusive decisions remain
+open unless their disposition is justified.
 
 ## Lenses (rotate, never repeat consecutively)
 
@@ -49,7 +57,7 @@ Stable IDs across passes: findings `sink-rule`, gaps `q-NNN` / `surface:<path>`
 - `lifecycle`: retries, cancellation, crash recovery, partial writes,
   restart, migration, concurrent access.
 
-## Quiescence (all must hold to stop)
+## Exhaustive completion (all must hold)
 
 1. No pass added findings after the last `inverted-assumption` and
    `data-representation` passes: both lenses ran, as separate passes, after the
@@ -66,12 +74,11 @@ Stable IDs across passes: findings `sink-rule`, gaps `q-NNN` / `surface:<path>`
 An unavailable surface is never "covered": it is `excluded` with the reason, or
 `unresolvable` with the exact missing evidence.
 
-## Anti-quiescence rules (prevent fake convergence)
+## Limits on convergence claims
 
 - A pass that only re-reads the same files with the same lens does not count.
 - "No new findings" with an unresolved gap is not quiescence.
 - A rejection reopened by new evidence is a new gap, not a new finding, until
   validated.
-- Resource caps apply per pass (files, minutes); there is no pass cap. If a
-  session must stop early, the state file makes the next session resume — the
-  scan is incomplete, and that is recorded, not glossed.
+- No fixed pass quota. Per-pass caps do not reset a shared allowance or
+  override a hard limit. If stopped early mark the review incomplete.

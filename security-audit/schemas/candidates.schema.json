@@ -45,6 +45,7 @@
       "properties": {
         "disposition": {"enum": ["reportable", "suppressed", "not_applicable", "deferred"]},
         "method": {"enum": ["crash", "sanitizer", "debugger", "test", "interface", "static"]},
+        "check_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "\\S"}},
         "confidence": {"enum": ["high", "medium", "low"]},
         "confidence_rationale": {"type": "string", "minLength": 1},
         "evidence": {"type": "string", "minLength": 1},
