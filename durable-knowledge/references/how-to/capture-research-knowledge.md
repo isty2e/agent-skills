@@ -1,7 +1,7 @@
 # Extract Durable Knowledge From Research
 
-Use for a research project or corpus containing potentially durable mathematical or scientific propositions. Inventory
-and select substantive content before delegating record creation to the [capture guide](capture-knowledge.md).
+Inventory a research project or corpus once. Apply the [admission policy](../reference/admission-policy.md) to
+each mathematical or scientific proposition before capture.
 
 ## 1. Bound The Corpus
 
@@ -40,8 +40,8 @@ Apply this admission question:
 > If working tree, ticket state, and task disappeared, could a research reader evaluate the proposition from its
 > statement, definitions, scope, assumptions, evidence capsule, and portable locators?
 
-Reuse within the same named program suffices; multiple projects do not. Route activity records, evolving inventory, and
-unsupported generalizations away.
+Reuse within one named program suffices. Route activity records, evolving inventory and unsupported
+generalizations away.
 
 ## 4. Classify Evidence
 
@@ -55,9 +55,10 @@ For unpublished proofs, embed statement, assumptions, strategy or derivation, ve
 toolchain conditions. For experiments, preserve protocol, data/sample regime, parameters, denominator, result,
 uncertainty, and reproduction details. DOI/arXiv is not required.
 
-Keep local paths and claim IDs as repository coordinates, not `source_refs`; prefer commit-pinned resolvable URLs. Attach
-exact small immutable bytes only when explicitly authorized. If support cannot be portable and self-contained, keep the
-candidate provisional or leave it with the source owner.
+Keep local paths and claim IDs as repository coordinates, not `source_refs`. Prefer commit-pinned resolvable URLs.
+For authorized exact bytes, apply the [artifact guide](attach-evidence-artifact.md). Without portable,
+self-contained support, leave the claim with its source owner or keep an admissible candidate `pending`
+with explicit evidence limits.
 
 ## 5. Choose Record Shape
 
@@ -80,9 +81,9 @@ genuinely unproved explanatory proposition; direct empirical support is `evidenc
 
 ## 6. Capture And Report
 
-Apply the capture guide to each admitted proposition. Capture only `pending`; semantic kind does not encode maturity. A
-proved but still-refined theorem keeps its semantic kind and remains pending. Leave unstable statements with the source
-owner until faithful capture is possible.
+For each admitted proposition, apply [capture](capture-knowledge.md#select-the-claim) using this inventory.
+Capture only `pending`. A proved theorem under refinement keeps its semantic kind and stays pending.
+Leave unstable statements with the source owner until faithful capture is possible.
 
 Report, in order: substantive propositions by family; candidates and evidence limitations; exact artifacts left with
 source owners; workflow/methodology found afterward; and skipped or routed material with reasons.

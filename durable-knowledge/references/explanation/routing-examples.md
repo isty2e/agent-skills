@@ -2,6 +2,10 @@
 
 Route by semantic owner, scope, and future use, not discovery location.
 
+Use the [admission policy](../reference/admission-policy.md) to decide what qualifies. For a research corpus,
+apply [research extraction](../how-to/capture-research-knowledge.md) before
+[candidate capture](../how-to/capture-knowledge.md).
+
 ## Repository-Local Implementation Trivia
 
 > Moving `foo.go` under package `render` creates an import cycle in this repository.
@@ -87,7 +91,3 @@ or repository.
 regimes. Compare definitions, assumptions, time, and target before declaring conflict. When independent sources estimate
 the same target under compatible conditions and materially disagree, retain both source-linked claims, record likely
 methodological causes, and mark the canonical owner contested rather than choosing by recency or fluency.
-
-Apply the [admission policy](../reference/admission-policy.md) as the normative gate, the
-[research guide](../how-to/capture-research-knowledge.md) for corpus review, and the
-[capture guide](../how-to/capture-knowledge.md) for record creation.

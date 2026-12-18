@@ -2,18 +2,18 @@
 
 Return a bounded, status-aware knowledge slice. Recall is read-only.
 
-## Decide And Search
+## Search From The Question
 
-Recall for substantial overlap with prior research/method decisions, known mechanisms/constraints/failure regimes, or a
-paper cluster/synthesis. Consult designated owners for preferences, session intent, repository/project decisions,
-organization policy, and machine facts. Use memory only in its policy-assigned role. Never query the vault mechanically
-for every task.
+For automatic recall, follow [Opportunistic Activation](../../SKILL.md#opportunistic-activation). Consult designated
+owners for preferences, session intent, repository/project decisions, organization policy, and machine facts.
+Use memory only in its policy-assigned role.
 
-1. State query, target quantity, and scope.
-2. Search titles, IDs, aliases, tags, summaries, then body text.
-3. Expand one link hop only from a relevant seed.
-4. Prefer canonical notes, then papers, then candidates; read full bodies only for strongest matches.
-5. Stop at the requested page/token budget.
+1. Identify the question, scope, and any target quantity. Start with a narrow search using observable symptoms
+   or constraints. If only returned orders have labels, try `returns` and `labels` without assuming a cause.
+2. Scan short matches in titles, IDs, aliases, tags, summaries, and body text. Stop if there is no promising lead.
+3. Read full notes only for the strongest matches. Prefer canonical notes, then papers, then candidates.
+   Follow at most one link hop from a relevant note. Check scope and assumptions before applying a result.
+4. Respect the requested page/token budget. By default stay within about 4,000 tokens and eight full notes.
 
 Use file search and `rg` without an index. Markdown/YAML remains authoritative if a semantic index exists. Topic tags
 are multi-valued hints, not authority: match any for breadth or intersect when all are required, then still check
@@ -36,8 +36,8 @@ or deferred candidates appear only as labeled leads.
 
 ## Return
 
-Include relevant claims/methods, scope/assumptions, evidence/lifecycle warnings, paths or wikilinks, contradictions, and
-what the budget omitted. Without a supplied budget, use about 4,000 tokens and at most eight full notes; prefer summaries
-with links over long quotations.
+For a recall request, include relevant claims or methods, scope, assumptions, evidence and lifecycle warnings, paths
+or wikilinks, contradictions, and what the budget omitted. Prefer summaries with links over long quotations.
+For automatic recall, surface only what bears on the task, including limits on any evidence used.
 
 Do not edit links, frontmatter, lifecycle, or prose. Report defects and suggest separate curation.

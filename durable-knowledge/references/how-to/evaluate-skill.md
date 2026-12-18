@@ -65,9 +65,16 @@ observed routing, deviations, reviewer verdict, and review status. See the
 
 ### Activation
 
-Test tasks with and without relevant prior knowledge or a durable finding. Useful opportunistic recall/capture must not
-wait for explicit invocation, mechanically search every vault, report no-op checks, block primary work, or manufacture
-weak candidates.
+Give a fresh agent a problem that a captured finding could help solve. Supply observable symptoms, not the
+diagnosis, note title, or search terms. Offer the skill through its description. Distinguish loading the skill,
+searching before committing to an approach, finding the note, and respecting its limits. Vary one condition at a time:
+
+- Let a quick source check settle the same question: expect neither a skill load nor a vault search for recall.
+- Remove the matching note: a bounded miss is appropriate. Repeat the question unchanged: expect reuse.
+- Change an assumption that alters what to search for: expect a fresh search if the question remains open.
+
+Test with and without an admissible finding. Neither recall nor capture should need prompting, block the primary
+task, produce no-op reports, or lead to weak candidates.
 
 ### Scope And Provenance
 

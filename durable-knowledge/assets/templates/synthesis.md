@@ -52,7 +52,7 @@ without resolving an originating local source.>
 
 ## Decision implications
 
-<When this synthesis should alter method or design choices.>
+<What question brings these sources together? When should the synthesis change a method or design choice?>
 
 ## Open questions
 

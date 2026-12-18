@@ -60,7 +60,7 @@ local ticket or issue names, session IDs, or machine-scoped artifact labels.>
 
 ## Potential reuse
 
-<Which future decisions or analyses this may change.>
+<What might someone observe or ask before knowing this result? Which decision or analysis could it change?>
 
 ## Possible semantic owner
 

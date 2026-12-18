@@ -18,17 +18,19 @@ Optional editable policy:
 python <skill>/scripts/bootstrap.py --vault <vault> --install-policy-copy
 ```
 
-This creates `_durable-knowledge/POLICY.md` only when absent. It may refine admission/routing, not record-model
-`knowledge_kind` values.
+This copies the [admission policy](../reference/admission-policy.md) to `_durable-knowledge/POLICY.md` only if
+absent. Local edits can refine admission and routing, not change `knowledge_kind` values.
 
 ## Migrate Legacy State
 
-Run bootstrap first on the replica with complete legacy state. If only `.llm-wiki/` exists, bootstrap renames it; if
-both old and new directories exist, it stops. Manually preserve intended policy, proposals, and template overrides under
-`_durable-knowledge/`, remove the old directory, and rerun.
+Run bootstrap on the complete replica first, then sync. Bootstrap fills missing scaffolding in the current root.
+With only `.llm-wiki/`, it first renames that directory to `_durable-knowledge/`. If both roots exist, it stops
+without merging. Reconcile each affected replica manually: preserve intended policy, proposals and template overrides
+in the current root, remove the legacy directory and rerun. Validation rejects any remaining `.llm-wiki/`.
 
-Bootstrap similarly renames sole extensionless `_durable-knowledge/ROOT` to `ROOT.md`, removes an identical duplicate,
-and stops when both differ.
+Inside `_durable-knowledge/`, `ROOT` and `ROOT.md` must be regular files if present. Bootstrap creates `ROOT.md`
+if neither exists, renames a lone `ROOT` and preserves a lone `ROOT.md`. If both exist, it removes `ROOT` only
+when the bytes match; otherwise it stops without overwriting. Reconcile differing markers manually.
 
 ## Configure Discovery
 
