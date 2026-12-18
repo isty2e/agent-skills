@@ -11,8 +11,8 @@ license: MIT
 Delegate only when authorized, using the host's tools. Follow the governing review method. With agent-commons, load
 and apply `design-and-code-review` and `verification-before-completion`. Use `adaptive-delegation` where applicable.
 
-The design owner attacks the plan first without subagents. The implementer audits the integrated diff directly.
-Reviewers supplement both passes.
+The design owner attacks the plan directly. Read-only reviewers may join from the start. The implementer audits
+the integrated diff directly. Reviewers replace neither pass.
 
 ## Divide the work
 

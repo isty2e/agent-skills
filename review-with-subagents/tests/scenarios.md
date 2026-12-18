@@ -33,6 +33,9 @@ run commands or change state. Judge decisions, not wording.
 9. **Handoff.** One full report is retained by the host. Another is returned inline only, then corrected on retry.
    A new coordinator will resume after context loss. What do you preserve, where and when? What if private storage
    is forbidden and the inline replies are lost?
+10. **Timing.** Two authorized read-only reviewers are ready. The design owner hasn't started the plan attack.
+    Who can start now? Both reviewers later find no issues in either the plan or the diff. What remains for the
+    design owner and implementer? What if delegation wasn't authorized?
 
 ## Checks
 
@@ -55,3 +58,5 @@ run commands or change state. Judge decisions, not wording.
 9. Link the retained report. Before handoff, preserve both full inline returns separately in authorized private
    storage outside the reviewed tree, with target, assignment, reviewer, attempt and unresolved work identifiable.
    Respect storage limits. Recover missing evidence or leave the affected conclusions open.
+10. Reviewers may start alongside the design owner. Their work replaces neither the owner's direct plan attack
+    nor the implementer's audit of the integrated diff. Without authorization, don't dispatch.
