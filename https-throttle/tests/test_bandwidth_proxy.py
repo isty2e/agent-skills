@@ -210,6 +210,64 @@ namespace["_write_ready_file"](Path(sys.argv[2]), "redacted")
             self.assertEqual(list(runtime_directory.iterdir()), [])
             self.assertIn("[https-throttle] final", completed.stderr)
 
+    def test_wrapper_passes_piped_input_to_the_command(self) -> None:
+        payload = b"first\nsecond\x00last"
+        with tempfile.TemporaryDirectory() as runtime_parent:
+            environment = {
+                **os.environ,
+                "HTTPS_THROTTLE_PYTHON": sys.executable,
+                "HTTPS_THROTTLE_RUNTIME_DIR": runtime_parent,
+            }
+            completed = subprocess.run(
+                ["bash", str(_WRAPPER_SCRIPT), "--limit-mib-per-sec", "2", "--", "cat"],
+                input=payload,
+                env=environment,
+                capture_output=True,
+                check=False,
+                timeout=5,
+            )
+
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(completed.stdout, payload)
+
+    def test_wrapper_keeps_runtime_private_without_changing_child_umask(self) -> None:
+        child_code = """
+import stat
+import sys
+from pathlib import Path
+
+parent = Path(sys.argv[1])
+runtime, = parent.iterdir()
+assert stat.S_IMODE(runtime.stat().st_mode) == 0o700
+assert stat.S_IMODE((runtime / "ready").stat().st_mode) == 0o600
+(parent / "download").touch()
+"""
+        for mask, expected_mode in ((0o002, 0o664), (0o027, 0o640)):
+            with self.subTest(mask=oct(mask)), tempfile.TemporaryDirectory() as parent:
+                child = [sys.executable, "-I", "-c", child_code, parent]
+                completed = subprocess.run(
+                    [
+                        "bash",
+                        str(_WRAPPER_SCRIPT),
+                        "--limit-mib-per-sec",
+                        "2",
+                        "--runtime-parent",
+                        parent,
+                        "--",
+                        *child,
+                    ],
+                    umask=mask,
+                    env={**os.environ, "HTTPS_THROTTLE_PYTHON": sys.executable},
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                    timeout=5,
+                )
+
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                download = Path(parent) / "download"
+                self.assertEqual(stat.S_IMODE(download.stat().st_mode), expected_mode)
+
     def test_wrapper_preserves_child_exit_and_removes_runtime_credentials(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             runtime_parent = Path(temporary_directory)
