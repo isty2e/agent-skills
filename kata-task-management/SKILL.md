@@ -1,10 +1,10 @@
 ---
 name: kata-task-management
 description: >-
-  Use for work needing resumption, coordination, dependency management, or follow-up; requests connected to tracked
-  work, including reassessing task boundaries on resumption or scope growth; out-of-scope or pre-existing problems
-  found during review or investigation; and direct Kata operations, including setup, epic and task management,
-  closure, reopening, and failed-mutation recovery.
+  Use for requests tied to tracked work (including task boundary reassessment on resumption or scope growth), work
+  needing resumption, coordination, dependency management or follow-up, concrete out-of-scope or pre-existing
+  problems warranting follow-up, and Kata operations including setup, epic and task management, closure, reopening
+  and failed-mutation recovery.
 license: MIT
 ---
 
@@ -29,8 +29,11 @@ trackers, install software/hooks, change bindings, or publish.
 
 ## Incidental Findings
 
-When review, investigation, or other work reveals a concrete out-of-scope or pre-existing problem, **track it
-separately in Kata for triage**, even if the current request needs no issue. Skip speculation and optional ideas.
+Assess concrete out-of-scope or pre-existing problems from available evidence before issue lookup. Skip speculation,
+optional ideas and problems needing no follow-up.
+
+Later investigation, decision, monitoring or action warranted? Track separately in Kata for triage even if the
+request needs no issue. Uncertain impact can warrant investigation.
 
 - Reuse the issue for the problem, adding only new evidence, or create one if none fits. Briefly record the
   trigger, impact, and where to find the evidence. Flag uncertainty without detouring into a full diagnosis.
