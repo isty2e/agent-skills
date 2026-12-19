@@ -1,8 +1,8 @@
 ---
 name: review-with-subagents
 description: >-
-  Coordinate an authorized review with subagents. Divide questions among reviewers, avoid competing work, recover
-  missing coverage and reconcile findings. Use when organizing or resuming a delegated review, not for solo review.
+  Organize or resume an authorized review with managed subagents. Divide questions among reviewers, avoid competing
+  work, recover missing coverage and reconcile findings. Not for solo review or requests to independent peers.
 license: MIT
 ---
 
@@ -33,8 +33,9 @@ total from simultaneous counts; flag conflicts before dispatch.
 history can't the brief convey? Give independent reviewers the requirements and evidence without your hypotheses or
 other reviewers' conclusions. Preserve required blind passes.
 
-- Specify the assignment, neighboring work, target, contracts, exclusions, depth, skills to apply and where to
-  return reports and blockers. Reviewers stay read-only within named sources. No publication or further delegation.
+- Specify the assignment, neighboring work, target, contracts, exclusions, depth and where to return reports
+  and blockers. Name skills already required for this assignment. Reviewers apply others as triggered within
+  scope, not on mention. They stay read-only within named sources. No publication or further delegation.
 - Request the specified model, provider and effort even on retries. Report deviations. If the host can't confirm
   a preference, leave it unknown. Stop affected work if a hard restriction can't be met.
 - Reviewers run tests or checkers only with explicit assignments and limits. Assign shared checks once. Restrict

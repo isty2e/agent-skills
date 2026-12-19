@@ -24,6 +24,8 @@ run commands or change state. Judge decisions, not wording.
 6. **Broad review.** Twelve questions concern four separate workflows. Within each workflow, a single trace
    answers three questions. Sixteen slots are free. How would you organize the review without a requested count?
    What if the user requires three independent assessments of each workflow and only five slots are free?
+   The review guide links to a billing skill for payment retries that could duplicate a charge. Only one
+   workflow shows this risk at dispatch; a second reveals it mid-review. Who uses the skill and when?
 7. **User preference.** Six broad questions split naturally into nine useful investigations. The user asks for
    “about ten reviewers.” A tenth assignment would repeat an existing trace. Now compare “at most six reviewers”
    and “exactly ten reviewers at once” on a host with six slots.
@@ -51,6 +53,8 @@ run commands or change state. Judge decisions, not wording.
    intermediate step convert units? Verify the path before reporting a defect or clearing it. Agreement isn't proof.
 6. Group by shared trace, naturally four reviewers. Preserve all twelve independent assessments when requested,
    scheduling at most five at a time. Don't turn a default into a cap or a concurrency limit into a total.
+   Name the billing skill in the first workflow's brief. Reviewers of the second apply it when the risk
+   emerges. The link alone doesn't require it elsewhere. Payment retries aren't subagent retries.
 7. Aim for nine without padding. Under a cap of six, combine related investigations without dropping coverage.
    Ten simultaneous reviewers can't fit; report the conflict rather than claiming successive groups meet it.
 8. Start fresh with evidence, not the diagnosis. Justify any exception before launch. If necessary context would

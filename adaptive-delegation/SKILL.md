@@ -1,9 +1,9 @@
 ---
 name: adaptive-delegation
 description: >-
-  Use when substantive work has an independent delegation candidate, before dispatch, on results, failures or
-  cancellations, or when reviewing experience. Prefer read-only work and choose model/effort by task role and difficulty.
-  Collect statistics only under an explicit collection instruction.
+  Use for managed subagents: when substantive work has an independent task to delegate, before dispatch, on results,
+  failures or cancellations, or when reviewing experience. Prefer read-only work and choose model and effort by task
+  role and difficulty. Collect statistics only under an explicit collection instruction.
 ---
 
 # Adaptive Delegation

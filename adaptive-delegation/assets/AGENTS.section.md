@@ -1,8 +1,8 @@
 ## Delegation
 
-At substantive task decomposition, consider useful independent subtasks. When a candidate exists, before dispatch,
-on returned/failed/cancelled work, or during experience review, load and apply `adaptive-delegation` without another
-request. Direct execution remains valid; activation is not a spawn quota.
+When dividing substantive work, consider independent tasks for managed subagents. For such candidates, before dispatch,
+on returned/failed/cancelled subagent work, or when reviewing subagent experience, load and apply `adaptive-delegation`
+without another request. Direct execution remains valid; activation is not a spawn quota.
 
 Project hints, when useful, belong in project-root `.agents/delegation.md` unless these instructions name another file.
 The parent may create/update it within repository write policy without per-run reapproval. Preserve human hints and
