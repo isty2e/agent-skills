@@ -8,9 +8,9 @@ supported effort on the host. Matching effort labels don't imply equal compute o
 
 | Assignment | OpenAI | Gemini |
 | --- | --- | --- |
-| Simple lookup or fact check | `gpt-6-luna` `medium` | `gemini-4-hydrogen` `medium` |
-| Document check or bounded investigation | `gpt-6-luna` `high` | `gemini-4-hydrogen` `medium` |
-| General code review | `gpt-6.1-terra` `xhigh` | `gemini-4-hydrogen` `high` |
+| Simple lookup or fact check | `gpt-6-luna` `medium` | `gemini-4-helium` `medium` |
+| Document check or bounded investigation | `gpt-6-luna` `high` | `gemini-4-helium` `medium` |
+| General code review | `gpt-6.1-terra` `xhigh` | `gemini-4-helium` `high` |
 | Complex contracts, design or diagnosis | `gpt-6.2-sol` `high` or `xhigh` | `gemini-4-neon` `high` |
 | Hardest reasoning or review | `gpt-6.3-astra` `medium` or `high`, or `gpt-6.2-sol` `xhigh` | `gemini-4-neon` `xhigh` |
 
