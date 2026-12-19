@@ -10,9 +10,9 @@ description: >-
 
 # Research steering
 
-**What still stands between us and the requested result?** Choose the next action from that gap, the evidence and
-the constraints, even when the current approach is improving. Keep useful work moving. No periodic reset, mandatory
-worksheet, hypothesis quota or extra review round.
+Not for routine coding alone. **What still stands between us and the requested result?**
+Choose the next action from that gap, evidence and constraints even when the current approach is improving.
+Keep useful work moving. No periodic reset, mandatory worksheet, hypothesis quota or extra review round.
 
 Use the governing research, approval and verification rules. Where available, apply `scientific-validity-review`
 to questions about what a design or result supports. Use that answer here to choose the work. Neither skill grants

@@ -8,8 +8,9 @@ license: MIT
 
 # Review with subagents
 
-Delegate only when authorized, using the host's tools. Follow the governing review method. With agent-commons, load
-and apply `design-and-code-review` and `verification-before-completion`. Use `adaptive-delegation` where applicable.
+Managed subagent reviews only, not solo reviews or requests to independent peers. Delegate only when authorized,
+using the host's tools. Follow the governing review method. With agent-commons, load and apply
+`design-and-code-review` and `verification-before-completion`. Use `adaptive-delegation` where applicable.
 
 The design owner attacks the plan directly. Read-only reviewers may join from the start. The implementer audits
 the integrated diff directly. Reviewers replace neither pass.
