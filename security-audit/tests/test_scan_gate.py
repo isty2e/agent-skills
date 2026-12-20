@@ -239,6 +239,274 @@ class ScanGateTests(_ScanFixture):
         self._gate("check", str(self.scan), code=1)
 
 
+class AuditRecordTests(_ScanFixture):
+    def setUp(self) -> None:
+        super().setUp()
+        self.report = self.scan / "report.md"
+        self.model = self.scan / "threatmodel.md"
+        self.model.write_text("Illustrative model for the fixture only.\n")
+        self.state = json.loads((self.scan / "scan-state.json").read_text())
+        self.coverage = json.loads((self.scan / "coverage.json").read_text())
+        self.candidates = json.loads((self.scan / "candidates.json").read_text())
+        self.findings = json.loads((self.scan / "findings.json").read_text())
+
+        self.state.update(depth="standard", execution="static", snapshot_digest=self.coverage["snapshot_digest"])
+        self.state["history"] = self.state["history"][:1]
+        self.first = self.state["history"][0]
+        self.first.update(finding_ids=[self.candidates[0]["id"]], new_questions=0, new_rejections=1)
+        self.findings["passes"] = 1
+        self.finding = self.findings["findings"][0]
+        self.finding["validation"].update(method="static", summary="Source reviewed without running the fixture.")
+        self.validation = self.candidates[0]["validation"]
+        self.validation.update(method="static", confidence_rationale="Verified by source reading only.")
+        self.coverage["reviewed_files"] = []
+        self.coverage["surfaces"] = [
+            {"name": "Sample workflow", "paths": ["app.py"], "note": "Checked the entry contract."}
+        ]
+
+    def _save(self) -> None:
+        for name, data in (("scan-state", self.state), ("coverage", self.coverage),
+                           ("candidates", self.candidates), ("findings", self.findings)):
+            (self.scan / f"{name}.json").write_text(json.dumps(data))
+
+    def _check(self, code: int = 0) -> str:
+        self._save()
+        return self._gate("check", str(self.scan), code=code).stdout
+
+    def _finish(self, code: int = 0) -> None:
+        self._save()
+        self._gate("finalize", str(self.scan), code=code)
+
+    def _runtime(self, outcome: str) -> None:
+        self.state["checks"] = [{
+            "id": "round-trip", "test": "Local round-trip assertion", "outcome": outcome,
+            "observation": "Synthetic result", "approval": "Explicitly requested for fixture",
+            "preflight": "Isolated disposable test environment verified", "cleanup": "Copy discarded",
+            "snapshot_digest": self.coverage["snapshot_digest"],
+        }]
+        self.validation.update(method="test", check_ids=["round-trip"])
+        self.finding["validation"]["method"] = "test"
+
+    def test_preflight_does_not_finalize_and_legacy_state_cannot_finalize(self) -> None:
+        self._gate("check", str(self.scan))
+        self._gate("finalize", str(self.scan), code=1)
+        self.assertFalse(self.report.exists())
+        self._check()
+        self.assertFalse(self.report.exists())
+        self._finish()
+        self.assertIn("No target execution recorded", self.report.read_text())
+
+    def test_same_zero_findings_different_coverage_and_status(self) -> None:
+        self.candidates.clear()
+        self.findings.update(findings=[], non_findings=[])
+        self.first.update(new_findings=0, finding_ids=[], new_rejections=0)
+        surfaces = self.coverage.pop("surfaces")
+        self._finish(code=1)
+        self.coverage["surfaces"] = surfaces
+        for status in ("running", "interrupted", "failed", "canceled"):
+            with self.subTest(status=status):
+                self.state["status"] = status
+                self._finish(code=1)
+                self.assertFalse(self.report.exists())
+        self.state["status"] = "completed"
+        self._finish()
+        self.assertIn("No reportable findings in the reviewed evidence", self.report.read_text())
+
+    def test_exhaustive_needs_file_receipts_and_both_later_passes(self) -> None:
+        files = json.loads((self.scan / "coverage.json").read_text())["reviewed_files"]
+        later = json.loads((self.scan / "scan-state.json").read_text())["history"][1:]
+        self.state["depth"] = "exhaustive"
+        self.assertIn("no receipt", self._check(code=1))
+        self.coverage["reviewed_files"] = files
+        self.assertIn("no data-representation", self._check(code=1))
+
+        later[0].update(consumed_gaps=[], new_rejections=0)
+        self.state["history"].extend(later)
+        self.findings["passes"] = 3
+        self._finish()
+
+    def test_runtime_requires_authority_receipts_and_local_observation(self) -> None:
+        self._runtime("passed")
+        self.assertIn("static review", self._check(code=1))
+        self.state["execution"] = "isolated"
+        for outcome in ("blocked", "inconclusive"):
+            self._runtime(outcome)
+            self.assertIn("observed check_ids", self._check(code=1))
+        for field in ("preflight", "approval", "cleanup", "snapshot_digest"):
+            self._runtime("passed")
+            del self.state["checks"][0][field]
+            self.assertIn(field, self._check(code=1))
+        self._runtime("passed")
+        self.state["checks"][0]["snapshot_digest"] = "sha256:" + "0" * 64
+        self.assertIn("different snapshot", self._check(code=1))
+        self._runtime("failed")
+        self._finish()
+        report = self.report.read_text()
+        self.assertIn("round-trip [failed]", report)
+        self.assertIn(self.finding["id"], report)
+
+    def test_permission_is_not_execution_and_missing_proof_is_not_a_pass(self) -> None:
+        self.state.update(execution="isolated", checks=[
+            {"id": "round-trip", "test": "Round trip", "outcome": "blocked", "observation": "No isolation"}
+        ])
+        self._finish()
+        report = self.report.read_text()
+        self.assertIn("No target execution recorded", report)
+        self.assertIn("round-trip [blocked]", report)
+        self.assertIn(self.coverage["unresolvable"][0]["would_close"], report)
+
+    def test_required_check_is_independent_of_candidate_evidence(self) -> None:
+        self.state.update(execution="isolated", required_checks=["round-trip"])
+        self._save()
+        progress = json.loads(self._gate("progress", str(self.scan)).stdout)
+        self.assertEqual(progress["outstanding_checks"], ["round-trip"])
+        self._finish(code=1)
+        self.state["checks"] = [
+            {"id": "round-trip", "test": "Round trip", "outcome": "blocked", "observation": "No isolation"}
+        ]
+        self.assertIn("required checks", self._check(code=1))
+        self._finish(code=1)
+        self.assertFalse(self.report.exists())
+
+        self._runtime("passed")
+        self.state["required_checks"].append("control")
+        self._finish(code=1)
+        self.state["checks"].append(dict(self.state["checks"][0], id="control", outcome="inconclusive"))
+        self._finish(code=1)
+        self.state["checks"][1]["outcome"] = "failed"
+        self._save()
+        progress = json.loads(self._gate("progress", str(self.scan)).stdout)
+        self.assertEqual(progress["outstanding_checks"], [])
+        self._finish()
+        self.assertIn("control [failed]", self.report.read_text())
+
+    def test_cited_symlink_is_not_opened_as_source(self) -> None:
+        outside = self.root / "outside"
+        outside.write_text("fixture\n" * 20)
+        (self.target / "alias").symlink_to(outside)
+        self._inventory()
+        digest = json.loads((self.scan / "inventory.json").read_text())["snapshot_digest"]
+        self.coverage["snapshot_digest"] = self.state["snapshot_digest"] = digest
+        self.coverage["surfaces"][0]["paths"].append("alias")
+        self.finding["codeEvidence"][0]["path"] = "alias"
+        self.assertIn("expected regular source file", self._check(code=1))
+
+    def test_manual_context_is_not_primary_coverage(self) -> None:
+        self.coverage["supporting_files"] = [{"path": "context.txt", "note": "Manual supporting check"}]
+        self.finding["codeEvidence"][0]["path"] = "context.txt"
+        self._finish()
+        self.assertIn("supporting (manual)", self.report.read_text())
+        for item in self.finding["codeEvidence"]:
+            item["path"] = "context.txt"
+        self.assertIn("no reviewed primary", self._check(code=1))
+
+    def test_pending_candidate_survives_resume_until_receipted(self) -> None:
+        self.state.update(status="interrupted", history=[], time_allowance_minutes=0,
+                          started_at="2020-01-01T00:00:00Z")
+        gap = {"id": "candidate:example-case", "kind": "candidate", "what": "Pending evidence",
+               "closes_when": "Check the saved observation", "owner_pass": 1}
+        self.state["gaps"] = [gap]
+        self._save()
+        (self.scan / "candidates.json").unlink()
+        progress = json.loads(self._gate("progress", str(self.scan)).stdout)
+        self.assertEqual(progress["gaps"], [gap])
+        self.assertEqual(progress["deadline_utc"], "2020-01-01T00:00:00+00:00")
+        self.assertTrue(progress["allowance_elapsed"])
+        self.assertFalse(self.report.exists())
+
+        self.state.update(status="completed", history=[self.first], gaps=[])
+        self.first.update(new_questions=1, opened_gaps=[gap["id"]])
+        self.assertIn("missing or already closed", self._check(code=1))
+        self.first["consumed_gaps"] = [gap["id"]]
+        self.assertIn("missing candidate receipts", self._check(code=1))
+        known = "candidate:" + self.candidates[0]["id"]
+        self.first.update(opened_gaps=[known], consumed_gaps=[known])
+        self._finish()
+
+    def test_checkpoint_does_not_reset_missing_time_or_accept_drift(self) -> None:
+        self.state["time_allowance_minutes"] = 30
+        self._save()
+        self._gate("progress", str(self.scan), code=1)
+        self.state["started_at"] = "2020-02-30T00:00:00Z"
+        self._save()
+        self._gate("progress", str(self.scan), code=1)
+        self.state["started_at"] = "2020-01-01T00:00:00Z"
+        self._save()
+        self._gate("progress", str(self.scan))
+        (self.target / "app.py").write_text("changed\n")
+        self._gate("progress", str(self.scan), code=1)
+        self._inventory()
+        result = self._gate("progress", str(self.scan), code=1)
+        self.assertIn("checkpoint belongs to another", result.stdout)
+
+    def test_findings_cannot_change_method_confidence_or_pass_identity(self) -> None:
+        self.finding["validation"]["method"] = "test"
+        self._check(code=1)
+        self.finding["validation"]["method"] = "static"
+        self.finding["confidence"] = "low"
+        self._check(code=1)
+        self.finding["confidence"] = self.validation["confidence"]
+        self.first["finding_ids"] = [self.candidates[1]["id"]]
+        self._check(code=1)
+
+    def test_uncovered_and_invalid_source_ranges_do_not_finalize(self) -> None:
+        item = self.finding["codeEvidence"][0]
+        for path, start, end in (("../other", 1, 1), ("README.md", 1, 1),
+                                 ("app.py", 12, 11), ("app.py", 14, 500)):
+            with self.subTest(path=path, end=end):
+                item.update(path=path, startLine=start, endLine=end)
+                self._finish(code=1)
+                self.assertFalse(self.report.exists())
+        item.update(path="app.py", startLine=10, endLine=10)
+        self._finish()
+
+    def test_out_of_scope_surface_and_unreviewed_explicit_scope_fail(self) -> None:
+        self.coverage["surfaces"][0]["paths"].append("absent.py")
+        self._check(code=1)
+        self.coverage["surfaces"][0]["paths"].pop()
+        self._inventory("--scope", "app.py", "--scope", "README.md")
+        self.coverage["snapshot_digest"] = json.loads((self.scan / "inventory.json").read_text())["snapshot_digest"]
+        self.state["snapshot_digest"] = self.coverage["snapshot_digest"]
+        self.assertIn("no receipt for explicit scope", self._check(code=1))
+        self.coverage["surfaces"][0]["paths"].append("README.md")
+        self._check()
+
+    def test_output_is_derived_safe_to_repeat_and_does_not_overwrite(self) -> None:
+        self.finding["title"] = "A title\n# spoofed heading\n<script>alert()</script>"
+        self.finding["codeEvidence"][0]["code"] = "OMIT_RAW_SNIPPET"
+        self._finish()
+        report = self.report.read_bytes()
+        self.assertNotIn(b"OMIT_RAW_SNIPPET", report)
+        self.assertNotIn(b"\n# spoofed", report)
+        self.assertNotIn(b"\n<script>", report)
+        self.assertIn(b"app.py:11-12", report)
+        self._finish()
+        self.assertEqual(report, self.report.read_bytes())
+        self.model.write_text("New evidence")
+        self._finish(code=2)
+        self.assertEqual(report, self.report.read_bytes())
+
+    def test_threat_model_is_required_and_must_not_be_a_link(self) -> None:
+        self.model.unlink()
+        self._finish(code=2)
+        self.model.write_text(" \n")
+        self._finish(code=2)
+        self.model.unlink()
+        self.model.symlink_to(self.target / "app.py")
+        self._finish(code=2)
+        self.assertFalse(self.report.exists())
+
+    def test_artifact_writes_never_follow_links_into_target(self) -> None:
+        original = self.target / "app.py"
+        before = original.read_bytes()
+        (self.scan / "inventory.json.partial").symlink_to(original)
+        self._inventory()
+        self.assertEqual(original.read_bytes(), before)
+        self.report.symlink_to(original)
+        self._finish(code=2)
+        self.assertEqual(original.read_bytes(), before)
+
+
 @unittest.skipUnless(shutil.which("git"), "requires the git CLI")
 class GitInventoryTests(_ScanFixture):
     def _git(self, *arguments: str, accept: tuple[int, ...] = (0,)) -> str:

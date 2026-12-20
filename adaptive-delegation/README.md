@@ -11,10 +11,13 @@ or record-file setup are needed for ordinary delegation. This skill adds no laun
 
 ## Delegation Policy
 
-Prefer read-only research, diagnosis, and verification. Keep implementation with the parent by default; delegate bounded
-work when its expected benefit outweighs briefing, verification, integration, and likely rework. Choose model/effort by
-task role, reasoning difficulty, and parent checking burden, not document length or a pooled model ranking. See
-[selection guidance](SKILL.md#1-find-a-candidate-and-decide) and [model starts](references/model-starting-points.md).
+Prefer read-only research, diagnosis and verification. Delegate implementation only when the benefit outweighs
+briefing, verification, integration and likely rework.
+
+By default, keep the parent's provider and choose the model and effort for each assignment. A reviewer tracing
+a recovery protocol may need a different model from one checking usage examples. If your host requires model IDs
+in user or project settings, configure the approved profiles there. The
+[selection rules](SKILL.md#2-resolve-the-execution-choice) guide the choice but don't configure the host.
 
 ## Routine Use
 
@@ -72,8 +75,7 @@ node --test tests/test_pi_status.mjs
 - [references/recording-tool.md](references/recording-tool.md): optional recording workflow and CLI examples.
 - [schemas/record.schema.json](schemas/record.schema.json): canonical schema, stage fields, and validation enums.
 - [references/measurement.md](references/measurement.md): units, missingness, cache/cost semantics, and comparison eligibility.
-- [references/model-starting-points.md](references/model-starting-points.md): optional model starts; not changed by the
-  recorder.
+- [references/model-starting-points.md](references/model-starting-points.md): starting profiles by task and provider.
 - [references/tuning.md](references/tuning.md): project evidence, hint ownership, and shared review.
 - [templates/delegation.md](templates/delegation.md): human hint area, without a per-run report template.
 - [evaluations/recording.md](evaluations/recording.md): default non-collection and explicit collection host checks.

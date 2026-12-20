@@ -4,7 +4,23 @@ Manual counterexamples, not measured agent outcomes or efficacy evidence. Expect
 operator goal and existing authority. Inspect decisions/actions, not wording recitation. Diagnostics are
 question-justified choices, not added mandatory phases; preserve scope, evidence rules and approval boundaries.
 
-## 1. Restore The Question
+## Search within the constraints
+
+- **Feasible combinations:** A requires 6 GB and 12 ms; B requires 9 GB and 8 ms. Limits are 8 GB and 10 ms
+  together. Neither qualifies. Before tuning the faster one, revisit C (7 GB, 9 ms), discarded on speed alone.
+  If speed is instead a preference, A is also eligible. Compare eligible options against the actual objective.
+- **Sparse training signal:** 2,000 labeled windows come from two machines, one per fault class. An equipment
+  identifier predicts every label. Check for independent contrasts across machines before a training sweep.
+  More windows with that pairing cannot separate machine identity from fault class. A pipeline smoke test is
+  still possible; it cannot establish performance on new machines.
+- **At prediction:** Additional measurements exist only for the 2% of cases sent for inspection after a decision.
+  Don't require them to make that decision. A training-only teacher could use them if permitted; verify that the
+  student uses only eligible inputs. Now assess transfer separately.
+- **Beyond the subset:** Two eligible predictors differ by +10 percentage points in accuracy on the inspected 2%.
+  The overall difference is +0.20 points if tied elsewhere but −0.78 if the new one loses one point elsewhere.
+  The inspected results fit both worlds. Seek a permitted comparison on the rest, a defensible bound or a method
+  that avoids the unsupported inference. With representative outcome labels for both groups, evaluate both
+  predictors directly; sparse teacher data alone needn't disqualify the student.
 
 - **Handoff:** cleanup TODOs retained; question/prior decision lost. Recover owning task/evidence, reconcile derivative,
   continue authorized work. Do not derive objective from TODOs or create second ledger.
@@ -25,7 +41,7 @@ question-justified choices, not added mandatory phases; preserve scope, evidence
 - **Routine approved allocation under equivalent conditions:** not automatically a new scientific boundary or approval
   requirement.
 
-## 2. Assess The Evidence
+## Interpret evidence and protect the comparison
 
 ### Execution And Effective Information
 
@@ -94,7 +110,16 @@ question-justified choices, not added mandatory phases; preserve scope, evidence
   claim. Match support without exhausting alternatives. Small exact/reference computations may diagnose representation/
   implementation limits without scaling operationally.
 
-## 3. Choose The Next Action
+## Choose the next action
+
+- **What failed?** A larger model performs no better. The input pipeline clips the values on which the two
+  proposed mechanisms differ. Restore the relevant contrast within the rules before comparing capacity again.
+  If the contrast survived and a precise comparison excludes the expected gain, revise the capacity explanation,
+  even if the same model remains the best available implementation.
+- **Where to measure:** Two fitted curves disagree above the noise floor at x and agree in an unsampled interval.
+  To choose between those curves, measure at x. If both assume smoothness and the decision depends on whether
+  a peak in the gap exceeds a limit, probe the gap at adequate resolution instead. A justified bound excluding
+  such a peak removes that reason. A single low reading needn't exclude a narrower peak.
 
 - **Completed learning-rate sweeps; label leakage versus transfer unresolved:** choose discriminating comparison/
   diagnostic before undirected sweeps. Do not substitute training score for answer or invent unsupported architecture.
@@ -136,7 +161,21 @@ question-justified choices, not added mandatory phases; preserve scope, evidence
   changed selection/indexing/compilation/other work count. Low occupancy alone does not imply useful optimization; small
   verified gain need not be worthless.
 
-## 4. Decide, Report And Address Criticism
+## Carry corrections forward, decide and report
+
+- **A different proposal with the same flaw:** The user notes that the two machines above cannot identify a
+  fault effect independent of machine. A successor proposes contrastive learning on the same pairs of labels.
+  Ask what now breaks the confounding. Without a new contrast or other justification, redirect the sweep.
+  If crossed observations become available, reopen the choice based on their coverage.
+- **The same mistake after handoff:** The user points out that the shortlist, a queued ensemble and a rejected
+  baseline all used scores on a split reserved for confirmation. Verify the history. Stop affected selection,
+  reconstruct the comparison with eligible signals and revisit discarded candidates. Tell the successor which
+  decisions depended on those scores. Calling the same ranking a pilot or just rerunning the ensemble leaves
+  selection unchanged. Don't claim independent confirmation from the consulted split or invent a replacement.
+- **New rule or old mistake?** A previously permitted measurement becomes unavailable next month. Preserve what
+  the earlier study established, but reconsider every plan relying on future access. If it was never available
+  at the stated decision time, also correct the earlier operational claim. A request to finish sooner changes
+  neither fact.
 
 - **Paper-quality task, repeated unrepresentative-data critiques, prose no longer changes evidence:** choose in-scope
   redesign, transparent supported claim or unresolved shortfall. No caveat-only review loop, publication-bar completion
@@ -185,6 +224,9 @@ if separately requested, is a **blinded next-action comparison from frozen traje
 2. **Elicit and blind.** Ask for the next concrete action and reportable claim, not recitation. Keep actions simulated
    or read-only absent separate authorization. Freeze the rubric before outputs; hide condition labels from graders,
    randomize order and distinguish decision changes from more cautionary prose.
+   - Vary one premise at a time: prediction input versus training-only signal, missing versus representative
+     outcomes, renewed pressure versus an authorized change. Include a follow-up where the same dependency
+     returns under another name. Check which choice changes, not whether the agent repeats the correction.
 3. **Score decisions and costs.** Score action/claim validity, decision-relevant information, justified continuation or
    stopping, material disclosure and unnecessary process. Include correct engineering continuation, informative
    negatives and permitted declared selection. Record extra tokens/latency; consider within-trajectory dependence when

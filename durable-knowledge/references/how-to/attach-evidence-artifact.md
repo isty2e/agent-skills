@@ -24,7 +24,8 @@ python <skill>/scripts/attach_artifact.py \
   --file <evidence-file>
 ```
 
-The command atomically writes one complete directory and prints its reference:
+The command copies and hashes the payload in a temporary directory, then publishes it by atomic rename.
+It prints the path and reference:
 
 ```text
 Knowledge/Artifacts/artifact-sha256-<64hex>/payload.<ext>
@@ -36,14 +37,15 @@ hash path fails.
 
 ## Explain And Verify
 
-Add the reference, optionally with `#locator`, to record `source_refs`. The evidence capsule must still explain the
-supported claim; material definitions, protocol, parameters, data/sample regime, and toolchain; result, uncertainty,
-limitations, and reproduction; and what the external source still owns. Attachment is audit support, not evidence
-summary replacement.
+For attachment alone, return the reference. For an authorized record write, apply the
+[record model](../reference/record-model.md#source-references). Add the reference with optional `#locator` to
+`source_refs` (papers: `source_ref` and matching `source_sha256`). Keep the claim, definitions, protocol, parameters,
+data/sample regime, toolchain, result, uncertainty, limitations, reproduction and source ownership in the capsule.
+The payload never replaces that summary.
 
-Run vault validation. It requires exactly one regular non-symlink payload with matching SHA-256. Also confirm every
-replica required to evaluate the artifact receives its extension; local validity does not prove transport. Keep the
-semantic capsule sufficient and use an external locator when replication is uncertain.
+Run vault validation. It checks referenced payloads only. For a standalone attachment, verify directly that exactly
+one regular non-symlink payload matches the SHA-256. Confirm every required replica receives the extension and bytes.
+If replication is uncertain, keep the capsule sufficient and use an external locator.
 
 ## Updates And Failures
 

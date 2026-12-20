@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+CALLER_UMASK="$(umask)"
 umask 077
 
 if ! SCRIPT_PATH="$(readlink -f -- "${BASH_SOURCE[0]}")"; then
@@ -24,14 +25,16 @@ aggregate receive rate is limited to N MiB/s. Requires Linux, Bash, and Python 3
 EOF
 }
 
+# Called by cleanup through the EXIT trap.
+# shellcheck disable=SC2329
 terminate_pid() {
     local pid="$1"
-    local attempt
+
     if ! kill -0 "$pid" 2>/dev/null; then
         return
     fi
     kill -TERM "$pid" 2>/dev/null || true
-    for attempt in {1..20}; do
+    for _ in {1..20}; do
         if ! kill -0 "$pid" 2>/dev/null; then
             break
         fi
@@ -43,6 +46,8 @@ terminate_pid() {
     wait "$pid" 2>/dev/null || true
 }
 
+# Bash invokes cleanup via trap even on early exits.
+# shellcheck disable=SC2329
 cleanup() {
     local exit_code=$?
     trap - EXIT INT TERM HUP
@@ -138,13 +143,15 @@ if [[ ! -s "$READY_FILE" ]]; then
 fi
 
 PROXY_URL="$(<"$READY_FILE")"
+# Without explicit stdin redirection, Bash gives the background command /dev/null.
 (
+    umask "$CALLER_UMASK"
     export HTTPS_PROXY="$PROXY_URL"
     export https_proxy="$PROXY_URL"
     export HTTPS_THROTTLE_PROXY_URL="$PROXY_URL"
     unset ALL_PROXY all_proxy NO_PROXY no_proxy
     exec "$@"
-) &
+) <&0 &
 CHILD_PID=$!
 
 set +e

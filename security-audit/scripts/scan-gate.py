@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
-"""Build the scan inventory and gate scan completion.
+"""Inventory a read-only target and check local audit records.
 
-Usage:
-  scan-gate.py inventory <target> <scan-dir> [--diff BASE HEAD | --working-tree]
-                         [--scope PATH ...] [--exclude PREFIX ...]
-  scan-gate.py check <scan-dir>
-
-`inventory` writes <scan-dir>/inventory.json. `check` validates every state file in
-<scan-dir> against ../schemas, re-derives the inventory, and enforces the rules that
-span files. It exits 0 only when the scan may be marked `completed`; otherwise it
-lists each problem and exits 1. Exit 2 means the gate could not run. Standard library only.
+progress reads the checkpoint, check preflights the receipts, and finalize
+also requires completion and writes report.md. None executes target code.
+Exit 1 indicates inconsistent or insufficient evidence; 2 is a usage or I/O error.
 """
 
 # Postponed evaluation lets SchemaNode and InventorySpec annotate their own type in their class bodies.
@@ -23,9 +17,11 @@ import re
 import stat
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 from typing import TypedDict, cast
 
@@ -288,10 +284,18 @@ class _FileReceiptOptional(TypedDict, total=False):
 class FileReceipt(_FileReceiptOptional):
     path: str
     disposition: str
+    note: str
 
 
 class SupportingFile(TypedDict):
     path: str
+    note: str
+
+
+class _Surface(TypedDict):
+    name: str
+    paths: list[str]
+    note: str
 
 
 class _UnresolvableOptional(TypedDict, total=False):
@@ -300,18 +304,32 @@ class _UnresolvableOptional(TypedDict, total=False):
 
 class Unresolvable(_UnresolvableOptional):
     question: str
+    status: str
+    proof: str
+    would_close: str
 
 
-class CoverageDoc(TypedDict):
+class _CoverageOptional(TypedDict, total=False):
+    surfaces: list[_Surface]
+
+
+class CoverageDoc(_CoverageOptional):
     snapshot_digest: str
     reviewed_files: list[FileReceipt]
     supporting_files: list[SupportingFile]
     unresolvable: list[Unresolvable]
 
 
-class ValidationReceipt(TypedDict):
+class _ValidationOptional(TypedDict, total=False):
+    check_ids: list[str]
+
+
+class ValidationReceipt(_ValidationOptional):
     disposition: str
     survives: str
+    method: str
+    confidence: str
+    confidence_rationale: str
 
 
 class _AttackPathOptional(TypedDict, total=False):
@@ -320,6 +338,7 @@ class _AttackPathOptional(TypedDict, total=False):
 
 class AttackPathReceipt(_AttackPathOptional):
     decision: str
+    change_conditions: str
 
 
 class Candidate(TypedDict):
@@ -328,12 +347,29 @@ class Candidate(TypedDict):
     attack_path: AttackPathReceipt
 
 
-class EvidenceItem(TypedDict):
+class _EvidenceRange(TypedDict, total=False):
+    endLine: int
+
+
+class EvidenceItem(_EvidenceRange):
     id: str
+    path: str
+    startLine: int
+    role: str
 
 
 class EvidenceRefs(TypedDict):
     evidenceRefs: list[str]
+
+
+class _Explanation(EvidenceRefs):
+    summary: str
+
+
+class _ValidationDetail(_Explanation):
+    method: str
+    limitations: list[str]
+    assertions: list[str]
 
 
 class Level(TypedDict):
@@ -342,24 +378,43 @@ class Level(TypedDict):
 
 class FindingAttackPath(TypedDict):
     dataflow: EvidenceRefs
+    authScope: str
+    vector: str
+    crossBoundary: str
     impact: Level
     likelihood: Level
+    summary: str
+    blindspots: list[str]
 
 
 class Finding(TypedDict):
     id: str
+    title: str
+    cwe: str
+    status: str
     severity: str
+    severity_rationale: str
+    confidence: str
+    prerequisites: str
+    dataflow: str
+    impact: str
+    counterevidence: str
     codeEvidence: list[EvidenceItem]
-    rootCause: EvidenceRefs
-    validation: EvidenceRefs
+    rootCause: _Explanation
+    validation: _ValidationDetail
     attackPath: FindingAttackPath
+    remediation: str
+    remediationTests: list[str]
+    preventiveControls: list[str]
 
 
 class Rejected(TypedDict):
     id: str
+    reason: str
 
 
 class FindingsDoc(TypedDict):
+    target: str
     passes: int
     findings: list[Finding]
     non_findings: list[Rejected]
@@ -367,13 +422,45 @@ class FindingsDoc(TypedDict):
 
 class Gap(TypedDict):
     id: str
+    kind: str
+    what: str
+    closes_when: str
+    owner_pass: int
 
 
-PassRecord = TypedDict("PassRecord", {"pass": int, "lens": str, "new_findings": int, "new_questions": int})
+class _RunEvidence(TypedDict, total=False):
+    snapshot_digest: str
+    approval: str
+    preflight: str
+    cleanup: str
+
+
+class _Check(_RunEvidence):
+    id: str
+    test: str
+    outcome: str
+    observation: str
+
+
+_PassCounts = TypedDict("_PassCounts", {"pass": int, "lens": str, "new_findings": int,
+                                        "new_questions": int, "consumed_gaps": list[str]})
+
+
+class PassRecord(_PassCounts, total=False):
+    finding_ids: list[str]
+    opened_gaps: list[str]
 
 
 class _ScanStateOptional(TypedDict, total=False):
     status: str
+    snapshot_digest: str
+    depth: str
+    execution: str
+    checks: list[_Check]
+    required_checks: list[str]
+    started_at: str
+    time_allowance_minutes: float
+    next_lens: str
 
 
 class ScanStateDoc(_ScanStateOptional):
@@ -391,13 +478,18 @@ class ScanDocuments:
     findings: FindingsDoc
     state: ScanStateDoc
 
+    def _reviewed_paths(self) -> set[str]:
+        full = {row["path"] for row in self.coverage["reviewed_files"] if row["disposition"] == "reviewed"}
+        return full | {path for surface in self.coverage.get("surfaces", []) for path in surface["paths"]}
+
     def summary(self) -> str:
         receipts = self.coverage["reviewed_files"]
         dispositions = Counter(receipt["disposition"] for receipt in receipts)
         reasons = Counter(receipt.get("reason", "") for receipt in receipts if receipt["disposition"] == "excluded")
         states = Counter(_candidate_state(candidate) for candidate in self.candidates)
         excluded = ", ".join(f"{reason} {count}" for reason, count in reasons.most_common()) or "none"
-        return (f"{len(receipts)} files ({dispositions['reviewed']} reviewed; excluded: {excluded}); "
+        return (f"{len(self.inventory['files'])} files inventoried; {len(self.coverage.get('surfaces', []))} surfaces; "
+                f"{dispositions['reviewed']} full reads; excluded: {excluded}; "
                 f"{sum(states.values())} candidates ({states['reportable']} reportable, "
                 f"{states['rejected']} rejected, {states['deferred']} deferred to unresolvable); "
                 f"{len(self.state['history'])} passes")
@@ -683,6 +775,18 @@ def derive_inventory(spec: InventorySpec) -> InventoryListing:
                             snapshot_digest=_snapshot_digest(spec, kept, removed, revision))
 
 
+def _write_artifact(path: Path, contents: str) -> None:
+    # A predictable staging path could link to a file in the read-only target.
+    output = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    temporary = Path(output.name)
+    try:
+        with output:
+            output.write(contents.encode("utf-8"))
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def run_inventory(args: argparse.Namespace) -> int:
     root = Path(args.target).resolve()
     scan_dir = Path(args.scan_dir).resolve()
@@ -706,9 +810,7 @@ def run_inventory(args: argparse.Namespace) -> int:
     document = spec.document(scan_dir, derive_inventory(spec))
     scan_dir.mkdir(parents=True, exist_ok=True)
     target = scan_dir / "inventory.json"
-    partial = target.with_suffix(".json.partial")
-    partial.write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
-    os.replace(partial, target)
+    _write_artifact(target, json.dumps(document, indent=1) + "\n")
     print(f"inventory: {len(document['files'])} files ({document['source']}, {mode}) -> {target}")
     return 0
 
@@ -716,17 +818,22 @@ def run_inventory(args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 # Completion gate
 
-def _load_state(scan_dir: Path) -> tuple[ScanDocuments | None, str | None, list[str]]:
-    """Parse and schema-check every state file; documents are returned only when all are valid."""
+def _read_artifact(path: Path) -> str:
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise GateError(f"{path.name} must be a regular file, not a link or special file")
+    return path.read_text(encoding="utf-8")
+
+
+def _read_documents(scan_dir: Path, files: Iterable[tuple[str, str]]) -> tuple[dict[str, Json], list[str]]:
     raw: dict[str, Json] = {}
     problems: list[str] = []
-    for file_name, schema_name in STATE_FILES:
+    for file_name, schema_name in files:
         try:
-            document = json.loads((scan_dir / file_name).read_text(encoding="utf-8"))
+            document = json.loads(_read_artifact(scan_dir / file_name))
         except FileNotFoundError:
             problems.append(f"{file_name}: missing")
             continue
-        except (OSError, ValueError) as error:
+        except (GateError, OSError, ValueError) as error:
             problems.append(f"{file_name}: unreadable: {error}")
             continue
 
@@ -735,11 +842,16 @@ def _load_state(scan_dir: Path) -> tuple[ScanDocuments | None, str | None, list[
         if len(errors) > SCHEMA_ERROR_LIMIT:
             problems.append(f"{file_name}: ... {len(errors) - SCHEMA_ERROR_LIMIT} more schema errors")
         raw[file_name] = document
+    return raw, problems
+
+
+def _load_state(scan_dir: Path) -> tuple[ScanDocuments | None, str | None, list[str]]:
+    raw, problems = _read_documents(scan_dir, STATE_FILES)
 
     state = raw.get("scan-state.json")
     status = state.get("status") if isinstance(state, dict) else None
     if problems:
-        return None, cast("str | None", status), problems
+        return None, status if isinstance(status, str) else None, problems
 
     # Every file passed its schema above, so each cast narrows JSON to the shape the schema guarantees.
     documents = ScanDocuments(
@@ -754,7 +866,10 @@ def _load_state(scan_dir: Path) -> tuple[ScanDocuments | None, str | None, list[
 
 def _check_inventory(inventory: InventoryDoc, scan_dir: Path) -> list[str]:
     try:
-        current = derive_inventory(InventorySpec.recorded(inventory, scan_dir))
+        spec = InventorySpec.recorded(inventory, scan_dir)
+        if scan_dir.is_relative_to(spec.root):
+            return ["inventory.json: scan directory inside read-only target"]
+        current = derive_inventory(spec)
     except GateError as error:
         return [f"inventory.json: cannot re-derive: {error}"]
 
@@ -771,7 +886,8 @@ def _check_inventory(inventory: InventoryDoc, scan_dir: Path) -> list[str]:
     return problems
 
 
-def _check_coverage(coverage: CoverageDoc, inventory: InventoryDoc) -> list[str]:
+def _check_coverage(documents: ScanDocuments) -> list[str]:
+    coverage, inventory = documents.coverage, documents.inventory
     problems = []
     if coverage["snapshot_digest"] != inventory["snapshot_digest"]:
         problems.append("coverage.json: snapshot_digest does not match inventory; "
@@ -782,8 +898,24 @@ def _check_coverage(coverage: CoverageDoc, inventory: InventoryDoc) -> list[str]
 
     if _duplicates(paths):
         problems.append(f"coverage.json: several receipts for {_examples(_duplicates(paths))}")
+    surface_paths = {path for surface in coverage.get("surfaces", []) for path in surface["paths"]}
+    excluded = {receipt["path"] for receipt in receipts if receipt["disposition"] == "excluded"}
+    invalid = surface_paths - (inventoried - excluded)
+    if invalid:
+        problems.append(f"coverage.json: surface paths outside reviewable scope: {_examples(invalid)}")
+
     missing = inventoried - set(paths)
-    if missing:
+    standard = documents.state.get("depth") == "standard"
+    if standard:
+        missing -= surface_paths
+        if not documents._reviewed_paths():
+            problems.append("coverage.json: standard review needs a reviewed surface or full read")
+        if inventory["mode"] == "repository":
+            accounted = inventoried - missing
+            for scope in inventory["scope"]:
+                if not any(path == scope or path.startswith(scope + "/") for path in accounted):
+                    problems.append(f"coverage.json: no receipt for explicit scope {scope!r}")
+    if missing and (not standard or inventory["mode"] != "repository"):
         problems.append(f"coverage.json: {len(missing)} inventoried files have no receipt: {_examples(missing)}")
     extra = set(paths) - inventoried
     if extra:
@@ -906,12 +1038,14 @@ def _check_convergence(state: ScanStateDoc, findings: FindingsDoc) -> list[str]:
         problems.append(f"scan-state.json: lens repeated consecutively at passes {repeats}")
     if findings["passes"] != len(history):
         problems.append(f"findings.json: passes is {findings['passes']} but history records {len(history)}")
-    if history[-1]["new_findings"] or history[-1]["new_questions"]:
-        problems.append("scan-state.json: the final pass must add zero findings and zero questions/gaps")
-
     if state["gaps"]:
         problems.append(f"scan-state.json: {len(state['gaps'])} open gaps: "
                         f"{_examples(gap['id'] for gap in state['gaps'])}")
+    if state.get("depth") == "standard":
+        return problems
+    if history[-1]["new_findings"] or history[-1]["new_questions"]:
+        problems.append("scan-state.json: the final pass must add zero findings and zero questions/gaps")
+
     last_finding_pass = max((entry["pass"] for entry in history if entry["new_findings"] > 0), default=0)
     lenses_since = {entry["lens"] for entry in history if entry["pass"] > last_finding_pass}
     for lens in REQUIRED_LENSES:
@@ -921,16 +1055,328 @@ def _check_convergence(state: ScanStateDoc, findings: FindingsDoc) -> list[str]:
     return problems
 
 
+def _deadline(state: ScanStateDoc) -> datetime | None:
+    if "started_at" not in state:
+        if "time_allowance_minutes" in state:
+            raise GateError("time allowance requires the original started_at in UTC")
+        return None
+    try:
+        start = datetime.strptime(state["started_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        if start > datetime.now(timezone.utc):
+            raise GateError("started_at is in the future")
+        if "time_allowance_minutes" in state:
+            return start + timedelta(minutes=state["time_allowance_minutes"])
+    except (ValueError, OverflowError) as error:
+        raise GateError("invalid start or time allowance") from error
+    return None
+
+
+def _check_checkpoint(state: ScanStateDoc, inventory: InventoryDoc) -> list[str]:
+    problems = []
+    if state.get("snapshot_digest") != inventory["snapshot_digest"]:
+        problems.append("scan-state.json: checkpoint belongs to another or unknown snapshot")
+    if not {"depth", "execution", "status"} <= state.keys():
+        problems.append("scan-state.json: record depth, execution and status explicitly")
+    try:
+        _deadline(state)
+    except GateError as error:
+        problems.append(f"scan-state.json: {error}")
+
+    checks = state.get("checks", [])
+    if _duplicates([check["id"] for check in checks]):
+        problems.append("scan-state.json: duplicate check ids")
+    for check in checks:
+        if check["outcome"] == "blocked":
+            continue
+        if state.get("execution") != "isolated":
+            problems.append(f"scan-state.json: {check['id']}: target execution in a static review")
+        if check.get("snapshot_digest") != inventory["snapshot_digest"]:
+            problems.append(f"scan-state.json: {check['id']}: check on a different snapshot")
+
+    active = {gap["id"] for gap in state["gaps"]}
+    if len(active) != len(state["gaps"]):
+        problems.append("scan-state.json: duplicate gap ids")
+    for gap in state["gaps"]:
+        if (gap["kind"] == "candidate") != gap["id"].startswith("candidate:"):
+            problems.append(f"scan-state.json: inconsistent candidate gap {gap['id']}")
+
+    opened: set[str] = set()
+    closed: set[str] = set()
+    for number, entry in enumerate(state["history"], 1):
+        new = set(entry.get("opened_gaps", []))
+        consumed = set(entry["consumed_gaps"])
+        if entry["pass"] != number:
+            problems.append(f"scan-state.json: expected pass {number}")
+        if len(new) != entry["new_questions"] or new & opened:
+            problems.append(f"scan-state.json: pass {number} needs fresh ids for every opened gap")
+        opened.update(new)
+        if not consumed <= opened or consumed & closed:
+            problems.append(f"scan-state.json: pass {number} consumed unknown or already closed gaps")
+        closed.update(consumed)
+        if len(entry.get("finding_ids", [])) != entry["new_findings"]:
+            problems.append(f"scan-state.json: pass {number} needs ids for every new finding")
+
+    # A mid-pass checkpoint can also have new gaps not yet in the completed history.
+    lost = opened - closed - active
+    if lost or active & closed:
+        problems.append(f"scan-state.json: missing or already closed gaps: {_examples(lost | (active & closed))}")
+    return problems
+
+
+def _observed_checks(state: ScanStateDoc) -> set[str]:
+    return {check["id"] for check in state.get("checks", []) if check["outcome"] in ("passed", "failed")}
+
+
+def _progress(args: argparse.Namespace) -> int:
+    scan_dir = Path(args.scan_dir).resolve()
+    files = [pair for pair in STATE_FILES if pair[0] in ("inventory.json", "scan-state.json")]
+    raw, problems = _read_documents(scan_dir, files)
+    if problems:
+        print("\n".join(problems))
+        return 1
+    inventory = cast(InventoryDoc, raw["inventory.json"])
+    state = cast(ScanStateDoc, raw["scan-state.json"])
+    problems = _check_inventory(inventory, scan_dir) + _check_checkpoint(state, inventory)
+    if problems:
+        print("\n".join(problems))
+        return 1
+
+    deadline = _deadline(state)
+    print(json.dumps({
+        "checkpoint_only": True, "status": state["status"], "depth": state["depth"],
+        "execution": state["execution"], "snapshot_digest": inventory["snapshot_digest"],
+        "deadline_utc": deadline.isoformat() if deadline else None,
+        "allowance_elapsed": datetime.now(timezone.utc) >= deadline if deadline else None,
+        "completed_passes": len(state["history"]), "next_lens": state.get("next_lens"),
+        "gaps": state["gaps"],
+        "outstanding_checks": sorted(set(state.get("required_checks", [])) - _observed_checks(state)),
+    }, indent=2))
+    return 0
+
+
+def _check_evidence(documents: ScanDocuments) -> list[str]:
+    problems = []
+    state = documents.state
+    candidates = {candidate["id"]: candidate for candidate in documents.candidates}
+    usable = _observed_checks(state)
+    missing = set(state.get("required_checks", [])) - usable
+    if missing:
+        problems.append(f"scan-state.json: required checks without observed results: {_examples(missing)}")
+
+    for cid, candidate in candidates.items():
+        validation = candidate["validation"]
+        ids = set(validation.get("check_ids", []))
+        if validation["method"] == "static":
+            if ids:
+                problems.append(f"candidates.json: {cid}: static method cannot claim runtime check_ids")
+        elif not ids or not ids <= usable:
+            problems.append(f"candidates.json: {cid}: runtime methods require observed check_ids")
+
+    recorded = {cid for entry in state["history"] for cid in entry.get("finding_ids", [])}
+    resolved = {gid.removeprefix("candidate:") for entry in state["history"]
+                for gid in entry["consumed_gaps"] if gid.startswith("candidate:")}
+    absent = (recorded | resolved) - candidates.keys()
+    if absent:
+        problems.append(f"scan-state.json: missing candidate receipts for {_examples(absent)}")
+    for finding in documents.findings["findings"]:
+        cid = finding["id"]
+        if cid not in recorded:
+            problems.append(f"scan-state.json: {cid}: missing from pass finding_ids")
+        if cid in candidates:
+            receipt = candidates[cid]["validation"]
+            if (finding["confidence"], finding["validation"]["method"]) != (receipt["confidence"], receipt["method"]):
+                problems.append(f"findings.json: {cid}: confidence or validation method differs from receipt")
+    return problems
+
+
+def _line_count(path: Path) -> int:
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise GateError("expected regular source file")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    count = 0
+    last = b""
+    with os.fdopen(os.open(path, flags), "rb") as source:
+        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+            raise GateError("source type changed")
+        while block := source.read(1024 * 1024):
+            count += block.count(b"\n")
+            last = block[-1:]
+    return count + int(last not in (b"", b"\n"))
+
+
+def _check_citations(documents: ScanDocuments, scan_dir: Path) -> list[str]:
+    root = InventorySpec.recorded(documents.inventory, scan_dir).root
+    primary = documents._reviewed_paths()
+    deleted = set(documents.inventory["deleted"])
+    supporting = {row["path"] for row in documents.coverage["supporting_files"]}
+    lines: dict[str, int] = {}
+    problems = []
+    for finding in documents.findings["findings"]:
+        label = f"findings.json: {finding['id']}"
+        if not any(item["path"] in primary for item in finding["codeEvidence"]):
+            problems.append(f"{label}: no reviewed primary citation")
+        for item in finding["codeEvidence"]:
+            path = item["path"]
+            start = item["startLine"]
+            end = item.get("endLine", start)
+            if end < start:
+                problems.append(f"{label}: reversed lines at {path}:{start}-{end}")
+            if path not in primary and path not in supporting:
+                problems.append(f"{label}: {path!r} not covered by review or supporting receipts")
+                continue
+            try:
+                if not path or _relative_path(path, "citation") != path:
+                    raise GateError("expected canonical relative path")
+                if path in deleted or path in supporting:
+                    continue  # Never expand source access from a citation. Label manual checks in the report.
+                if path not in lines:
+                    lines[path] = _line_count(_inventory_path(root, path))
+                if end > lines[path]:
+                    problems.append(f"{label}: {path}:{end} past end of file ({lines[path]})")
+            except (GateError, OSError, ValueError) as error:
+                problems.append(f"{label}: cannot verify citation {path!r}: {error}")
+    return problems
+
+
+def _literal(value: str) -> str:
+    # Render audit text as data, even when it contains Markdown, HTML or line breaks.
+    return "\n".join("    " + line for line in value.splitlines())
+
+
+def _report(documents: ScanDocuments, model: str) -> str:
+    state, inventory, coverage = documents.state, documents.inventory, documents.coverage
+    findings = documents.findings["findings"]
+    severity_order = ("critical", "high", "medium", "low")
+    counts = Counter(row["severity"] for row in findings)
+    confidence = Counter(row["confidence"] for row in findings)
+    candidates = {row["id"]: row for row in documents.candidates}
+    deleted = set(inventory["deleted"])
+    supporting = {row["path"] for row in coverage["supporting_files"]}
+    lines = [
+        "# Security review", "",
+        f"Completed **{state['depth']}** review · {inventory['mode']} · execution policy: {state['execution']}.",
+        "", _literal(f"Target: {documents.findings['target']}"),
+        _literal(f"Scope: {json.dumps(inventory['scope']) if inventory['scope'] else 'all'}"),
+        _literal(f"Excluded prefixes: {json.dumps(inventory['exclude'])}"),
+        _literal(f"Snapshot (inventoried via {inventory['source']}): {inventory['snapshot_digest']}"),
+    ]
+    if inventory["mode"] == "diff":
+        lines.append(_literal(f"Range: {inventory['base']}...{inventory['head']}"))
+    lines += ["", documents.summary() + ".", ""]
+    if state["depth"] == "standard":
+        unreviewed = len(set(inventory["files"]) - documents._reviewed_paths())
+        lines += [f"{unreviewed} inventory paths outside the recorded review (including exclusions). "
+                  "Surface receipts do not imply full-file review.", ""]
+    if coverage["unresolvable"]:
+        lines += [f"**{len(coverage['unresolvable'])} unresolved limitations** — see Follow-up.", ""]
+
+    lines += ["## Findings", ""]
+    if findings:
+        lines += [", ".join(f"{counts[key]} {key}" for key in severity_order) + ".",
+                  "Confidence: " + ", ".join(f"{confidence[key]} {key}" for key in severity_order[1:]) + ".", ""]
+    else:
+        lines += ["No reportable findings in the reviewed evidence. See coverage and limitations below.", ""]
+
+    for row in sorted(findings, key=lambda item: severity_order.index(item["severity"])):
+        candidate = candidates[row["id"]]
+        validation = row["validation"]
+        lines += [f"### {row['severity']} · {row['id']} · {row['status']}", "",
+                  _literal(f"{row['cwe']}: {row['title']}"),
+                  _literal(f"Impact: {row['impact']}"),
+                  _literal(f"Prerequisites: {row['prerequisites']}"),
+                  _literal(f"Root cause: {row['rootCause']['summary']}"),
+                  _literal(f"Dataflow: {row['dataflow']}"),
+                  _literal(f"Reachability ({row['attackPath']['vector']}, {row['attackPath']['authScope']}): "
+                           f"{row['attackPath']['summary']}"),
+                  _literal(f"Boundary: {row['attackPath']['crossBoundary']}"),
+                  _literal(f"Counterevidence: {row['counterevidence']}"),
+                  _literal(f"Severity: {row['severity_rationale']}"),
+                  _literal(f"Would change: {candidate['attack_path']['change_conditions']}"),
+                  _literal(f"Confidence ({row['confidence']}): {candidate['validation']['confidence_rationale']}"),
+                  _literal(f"Validation ({validation['method']}): {validation['summary']}")]
+        for check_id in candidate["validation"].get("check_ids", []):
+            lines.append(_literal(f"Check: {check_id}"))
+        for assertion in validation["assertions"]:
+            lines.append(_literal(f"Assertion: {assertion}"))
+        for limit in validation["limitations"] + row["attackPath"]["blindspots"]:
+            lines.append(_literal(f"Limitation: {limit}"))
+        for item in row["codeEvidence"]:
+            path, start = item["path"], item["startLine"]
+            source = "current"
+            if path in deleted:
+                source = "baseline (manual)"
+            elif path in supporting:
+                source = "supporting (manual)"
+            lines.append(_literal(f"{source} {item['role']}: {path}:{start}-{item.get('endLine', start)}"))
+        lines.append(_literal(f"Remediation: {row['remediation']}"))
+        for test in row["remediationTests"]:
+            lines.append(_literal(f"Suggested test: {test}"))
+        for control in row["preventiveControls"]:
+            lines.append(_literal(f"Prevention: {control}"))
+        lines.append("")
+
+    lines += ["## Runtime checks", ""]
+    if state.get("required_checks"):
+        lines += [_literal("Required: " + ", ".join(state["required_checks"])), ""]
+    checks = state.get("checks", [])
+    if all(check["outcome"] == "blocked" for check in checks):
+        lines.append("No target execution recorded.")
+    for check in checks:
+        lines += ["", _literal(f"{check['id']} [{check['outcome']}] {check['test']}: {check['observation']}")]
+    lines += ["", "## Coverage", ""]
+    for surface in coverage.get("surfaces", []):
+        lines.append(_literal(f"{surface['name']} {json.dumps(surface['paths'])}: {surface['note']}"))
+    for file in coverage["reviewed_files"]:
+        lines.append(_literal(f"{file['path']} ({file.get('reason', file['disposition'])}): {file['note']}"))
+    for context in coverage["supporting_files"]:
+        lines.append(_literal(f"Supporting only: {context['path']}: {context['note']}"))
+    for rejection in documents.findings["non_findings"]:
+        lines.append(_literal(f"Rejected {rejection['id']}: {rejection['reason']}"))
+
+    if coverage["unresolvable"]:
+        lines += ["", "## Follow-up", ""]
+        for gap in coverage["unresolvable"]:
+            lines += [_literal(f"{gap['status']} {gap.get('candidate', '')}: {gap['question']}"),
+                      _literal(f"Blocker: {gap['proof']}"), _literal(f"Would close: {gap['would_close']}"), ""]
+    lines += ["", "## Threat model", "", _literal(model)]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _finalize(documents: ScanDocuments, scan_dir: Path) -> None:
+    model = _read_artifact(scan_dir / "threatmodel.md")
+    if not model.strip():
+        raise GateError("threatmodel.md is empty")
+    report = _report(documents, model)
+    target = scan_dir / "report.md"
+    if _source_metadata(target) is not None:
+        if _read_artifact(target) != report:
+            raise GateError("report.md differs; archive the previous report before regenerating")
+        return
+    _write_artifact(target, report)
+
+
 def run_check(args: argparse.Namespace) -> int:
     scan_dir = Path(args.scan_dir).resolve()
     documents, status, problems = _load_state(scan_dir)
+    finalize = args.command == "finalize"
 
     if documents is not None:
         problems += _check_inventory(documents.inventory, scan_dir)
-        problems += _check_coverage(documents.coverage, documents.inventory)
+        problems += _check_coverage(documents)
         problems += _check_candidates(documents.candidates, documents.coverage)
         problems += _check_findings(documents.findings, documents.candidates)
         problems += _check_convergence(documents.state, documents.findings)
+        profile = {"depth", "execution", "checks", "required_checks", "snapshot_digest", "started_at"}
+        current_format = not profile.isdisjoint(documents.state)
+        if finalize or current_format or status == "running" or "surfaces" in documents.coverage:
+            problems += _check_checkpoint(documents.state, documents.inventory)
+            problems += _check_evidence(documents)
+            if not problems:
+                problems += _check_citations(documents, scan_dir)
+        if status in ("interrupted", "canceled", "failed") or (finalize and status != "completed"):
+            problems.append(f"scan-state.json: status {status or 'unset'} is not complete")
+        if finalize and not documents._reviewed_paths():
+            problems.append("no primary source reviewed")
     else:
         problems.append("cross-file rules were not evaluated; fix the schema problems first")
 
@@ -939,7 +1385,11 @@ def run_check(args: argparse.Namespace) -> int:
             problems.append("scan-state.json: status is completed while the gate fails")
         print("\n".join(problems))
         return 1
-    print(f"gate passes: {documents.summary()}; status {status or 'unset'}")
+    if finalize:
+        _finalize(documents, scan_dir)
+        print(f"finalized report.md: {documents.summary()}")
+    else:
+        print(f"receipt preflight only: {documents.summary()}; status {status or 'unset'}")
     return 0
 
 
@@ -959,14 +1409,20 @@ def main(argv: list[str]) -> int:
                            help="path prefix outside the scan scope (repeatable)")
     inventory.set_defaults(run=run_inventory)
 
-    check = commands.add_parser("check", help="gate scan completion")
-    check.add_argument("scan_dir")
-    check.set_defaults(run=run_check)
+    progress = commands.add_parser("progress", help="inspect checkpoint and time allowance, not completion")
+    progress.add_argument("scan_dir")
+    progress.set_defaults(run=_progress)
+
+    for name, help_text in (("check", "preflight receipts without writing a report"),
+                            ("finalize", "verify completed review and generate report.md")):
+        check = commands.add_parser(name, help=help_text)
+        check.add_argument("scan_dir")
+        check.set_defaults(run=run_check)
 
     args = parser.parse_args(argv[1:])
     try:
         return args.run(args)
-    except GateError as error:
+    except (GateError, OSError, ValueError) as error:
         print(f"scan-gate: {error}", file=sys.stderr)
         return 2
 

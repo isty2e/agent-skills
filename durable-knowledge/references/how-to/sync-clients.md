@@ -9,8 +9,9 @@ an active subscription is required.
 | Obsidian CLI      | `obsidian` |     Yes, running | Open/query/automate desktop      |
 | Obsidian Headless | `ob`       |               No | Server Sync/Publish transport    |
 
-Headless does not execute Bases. Server agents read/write synced Markdown/YAML. Visible `_durable-knowledge/` and
-Markdown `ROOT.md` ensure marker, policy, proposals, and templates sync without enabling unsupported file types.
+Bases sync but headless clients cannot render them. Sidebar placement is local. Server agents work on synced
+Markdown/YAML. Visible `_durable-knowledge/` and `ROOT.md` let markers, policy, proposals and templates sync
+without enabling unsupported file types.
 
 ## Desktop
 
@@ -26,7 +27,9 @@ obsidian open path="Knowledge/knowledge-browser.base"
 obsidian base:query path="Knowledge/knowledge-browser.base" view="Ready for curation" format=paths
 ```
 
-Use `property:set` only for an explicitly requested review transition; capture cannot select itself as ready.
+Use `property:set` only for an explicitly requested
+[review transition](curate-candidates.md#select-authorized-candidates). Sync does not authorize review, and capture
+cannot select itself.
 
 ## Linux Headless
 
@@ -63,10 +66,9 @@ Node update alone does not establish that an already-running service uses the pa
 - Keep evidence in synced records/artifacts or stable external URIs, never originating paths, filenames, tickets, or
   sessions.
 - Configure every client for artifact extensions required there.
-- Use random-suffixed candidate/proposal IDs and full-ID filenames.
 - Serialize same-canonical-owner edits. Different owners may proceed concurrently.
-- Sync is not a transaction, lock service, or semantic approval. Configure conflict behavior and never auto-approve
-  merges.
+- Sync is not a transaction, lock service or semantic approval. Configure conflict behavior. Never auto-approve
+  merges or auto-resolve conflicting canonical notes.
 
 ## Verify
 

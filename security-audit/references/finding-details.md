@@ -13,7 +13,8 @@ never a stack step).
 ## Writing rules
 
 - Keep code out of prose. Snippets live in `codeEvidence[].code`; explanations
-  say what the snippet proves and where the value goes next.
+  say what the snippet proves and where the value goes next. For a sensitive
+  excerpt store `[redacted]` instead. Never record secret values in any field.
 - Each explanation is connective: name the attacker-controlled value at this
   step, the callee/state receiving it, and why the lines preserve or violate
   the invariant. No location-only filler ("tied to the broken control at X").
@@ -32,4 +33,9 @@ never a stack step).
 `id` (stable), `label`, `path`, `startLine` (+`endLine`), `language`, `role`,
 `code` (smallest useful snippet), `explanation`. `rootCause.evidenceRefs`,
 `validation.evidenceRefs`, and `attackPath.dataflow.evidenceRefs` must all
-resolve against this catalog — `scripts/scan-gate.py check` enforces it.
+resolve against this catalog. Include a reviewed primary path per finding.
+Use canonical target-relative paths and ordered, 1-based, inclusive ranges.
+For current primary files the gate checks bounds (LF lines), not what a line
+proves. It does not follow symlinks. Verify supporting and deleted-source
+citations manually; they are labeled in the report and never opened from
+the citation. Use an authorized, stable baseline for deleted lines.

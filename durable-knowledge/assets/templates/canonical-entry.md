@@ -37,7 +37,7 @@ improve precision; define symbols and assumptions and explain the result in pros
 
 ## Decision implications
 
-<How this changes future reasoning or action.>
+<What observable situation calls for this knowledge? How does it change reasoning or action?>
 
 ## Trade-offs and alternatives
 

@@ -61,26 +61,21 @@ they depend on. Record the supporting files you read in
 Prefer: authorization bypass, confused deputy, SSRF, traversal, injection with
 a real sink, cross-tenant exposure, unsafe state change, sandbox escape,
 newly-reachable dangerous sink. Keep independently reachable instances as
-separate candidates keyed by `family:file:line`. Do not split one root cause
-into cosmetic variants.
+separate candidate slugs; use family, path and line as location evidence.
+Do not split one root cause into cosmetic variants.
 
 Include in each candidate: `entrypoint/wrapper`, `root_control`, `sink`, and
 `concrete_implementation` locations when distinct; attacker source; broken
 control and why it is absent/bypassed/mis-scoped; plausibility argument;
-`relevant_lines` limited to lines overlapping the diff.
+`discovery.relevant_lines` limited to lines overlapping the diff. Put
+unchanged supporting locations in context, not in the changed-line list.
 
 ## Review rules
 
 - Trust the code path over the commit message.
 - A candidate is plausible, not validated — severity belongs to validation.
-- Every changed file is accounted for in coverage (`reviewed`, or `excluded`
-  with a reason). A deleted file's removal is checked for what it stopped
-  enforcing.
-- Finish only when every changed file and every candidate has a disposition.
-
-## Quiescence
-
-Same as `references/convergence.md`, scoped to the diff: no new candidates from
-a full pass over the changed files, no open gaps, and every changed file
-dispositioned. Because the surface is small, require both the
-`inverted-assumption` and `data-representation` lenses before stopping.
+- Account for every changed file. Standard accepts surface receipts,
+  full reads and justified exclusions. Exhaustive requires file receipts
+  and both post-finding lenses. Check a deletion against the baseline;
+  label baseline citations and verify their line ranges manually.
+- Apply [the selected depth's stopping rule](convergence.md) within the diff.

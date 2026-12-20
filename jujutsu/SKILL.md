@@ -1,91 +1,89 @@
 ---
 name: jujutsu
 description: >-
-  Use Jujutsu (jj) for version-control work in jj-managed repositories, including colocated Git repositories.
-  Apply for status, explicit new-file tracking, commits, stacked changes, review fixes, bookmarks, push/fetch,
-  conflicts, recovery, and running existing pre-commit hooks from jj.
+  Use Jujutsu (jj) for version control in jj workspaces, including colocated Git repos, and when adopting jj
+  in an existing Git checkout. Covers status, staging and tracking, commits, stacked review fixes, bookmarks,
+  push/fetch, conflicts, recovery and existing pre-commit hooks.
 license: MIT
 ---
 
 # Jujutsu
 
-Use jj for VCS work in jj-managed workspaces; do not fall back to familiar Git mutations. Git-backed tools and the
-pre-commit adapter may use Git internally. Do not initialize jj in an ordinary Git repository merely because this skill
-is available.
+Use jj for changes in a jj workspace. Teammates can keep using Git. Translate a Git request by its intended
+result: **what goes into the commit, what stays unfinished, and which branch should others see?** Don’t fall
+back to Git mutations just because the user used Git terminology.
 
-## Locate And Track
+## Start In The Right Workspace
 
-Start without snapshotting:
+Locate the target with `jj --ignore-working-copy workspace root`. Compare `git rev-parse --show-toplevel` when
+repositories nest. Don’t operate on an enclosing jj workspace for a nested Git repo. In a Git-only repo,
+stay with Git unless asked to [adopt jj](references/commands.md#adopt-jj-in-a-git-checkout).
 
-```sh
-jj --ignore-working-copy workspace root
-jj --ignore-working-copy config get snapshot.auto-track
-```
+- **Inspect without snapshotting:** `jj --ignore-working-copy status` describes the recorded working-copy commit
+  (`@`). It can miss later disk edits and Git operations. For a current file, compare it directly with
+  `jj --ignore-working-copy file show -r @ <path>`. Don’t change settings to inspect. The flag doesn’t make a
+  write command read-only.
+- **Sharing a checkout with Git:** `jj --ignore-working-copy git colocation status` identifies this layout.
+  When taking over from Git or if the index state is unknown, check `git --no-optional-locks status` first.
+  After a Git commit or switch, the next normal jj command can import a new parent. Recheck `@`, its parents
+  and relevant bookmarks before relying on earlier targets. Detached Git HEAD can be normal.
 
-Resolve the actual workspace from subdirectories too. Do not operate on the enclosing jj workspace when the task
-targets a nested ordinary Git repo.
+**Protect the whole Git index.** If Git shows staged work, compare `git diff --cached` (staged) with
+`git diff` (unstaged). jj snapshots disk content, not that selection. Even `jj commit` limited to another
+path can reset the index. Before risking staged work or interrupting a Git operation, let the owner finish
+in Git or agree on how to preserve it. If unsure, pause. Don’t reset or stash someone’s work.
 
-Before snapshotting, establish explicit new-file tracking at repo scope, unless authoritative project instructions
-specify otherwise:
+## Track Files, Then Select Edits
+
+Most jj commands, including `status` and `diff`, snapshot tracked edits and can auto-track new files. Before
+the first snapshot, check `jj --ignore-working-copy config get snapshot.auto-track`. Unless project instructions
+say otherwise, use explicit tracking. If needed and authorized, set it at repo scope and verify it:
 
 ```sh
 jj --ignore-working-copy config set --repo snapshot.auto-track 'none()'
-jj status
-jj file track path/to/new-file
+jj --ignore-working-copy config get snapshot.auto-track
 ```
 
-Do not change global config. Inspect untracked paths and select intended files individually; do not use argument-free
-or whole-repo `jj file track`. After a filesystem rename/move, track the destination or only the deletion is recorded. Ignored
-paths are silently skipped: confirm tracking with `jj status`. Tracked edits still snapshot; untracked files have no
-jj snapshot or operation-history protection.
+Never change global config. With `none()`, use `jj status` to find untracked paths. Run `jj file track <path>`
+for each intended new file, including rename destinations. Never run it without paths or across the whole repo.
+Confirm with `jj status`: ignored files can be skipped, and untracked files have no jj history protection.
 
-## Read The jj State
+**Tracking isn’t staging.** jj has no staging area. Tracking a path doesn’t freeze its contents; later edits
+also enter `@`. If the user needs a selection staged in Git, don’t substitute tracking or a commit.
 
-- `@` is the working-copy commit. Most commands first snapshot tracked disk changes; there is no continuous save.
-  `--ignore-working-copy` deliberately reads potentially stale state.
-- There is no staging area. `jj file track` tracks a new path, not selected edits.
-- Prefer change IDs, which survive ordinary rewrites. Commit hashes identify exact versions and change on rewrites,
-  including content, parent or description changes. If a change ID diverges, inspect its versions rather than guess.
-- `@-` selects parent revision(s), not necessarily completed work. Inspect the graph before selecting targets.
-- There is no current/checked-out bookmark. Local bookmarks follow rewrites, not the working copy. Inspect and explicitly
-  move the intended PR bookmark; do not assume a personal alias or configuration advances it.
-
-Inspect with `jj --no-pager log`, `jj --no-pager diff --git`, `jj show`, and `jj status`. Supply `-m` messages,
-paths/filesets for non-interactive selection, and explicit revisions when defaults could select other work. Read
-installed `jj help <command>` for unfamiliar/version-sensitive options; do not invoke an interactive editor instead.
-More examples: [command reference](references/commands.md).
+Inspect `jj --no-pager diff --git` before choosing what to commit. Use explicit revisions, filesets and `-m`
+messages instead of opening an editor. Check installed `jj help <command>` for unfamiliar options.
+See [examples](references/commands.md).
 
 ## Work And Review Fixes
 
-Ordinary work: `jj commit -m ...` describes the change and advances to a new working-copy commit. Describe-first is also
-valid: `jj describe -m ...`, then `jj new` when starting the next change. Neither style permanently finishes a change or
-makes it immutable.
+- **Start work:** After initialization or `jj commit`, use the fresh `@` if it’s empty on the intended base.
+  A bare `jj new` would leave an extra empty commit in the stack.
+- **Commit everything in `@`:** `jj commit -m '…'` describes it and starts a new change on top. Or use
+  `jj describe -m '…'` and keep editing until `jj new`. Neither makes the change immutable.
+- **Commit only certain files:** `jj commit -m '…' <paths>` leaves the rest in the new `@`. Verify both the
+  commit and the remainder. For part of a file, isolate the requested edits or ask; don’t commit the whole file.
+- **Switch work:** `jj new <base>` starts a child; `jj edit <change>` resumes editing that change itself.
+  Before leaving unfinished work, snapshot intended files, save its change ID and check remaining untracked paths.
 
-Keep dependent changes connected. A PR may contain multiple commits; name bookmarks at PR boundaries, not every small
-commit. To fix an earlier change:
+Use a **change ID** to follow work through ordinary rewrites. If it diverges, inspect the versions. Use a
+**commit ID** to identify the exact version reviewed or tested, including its parents and description.
 
-1. Identify the target and save the actual tip's change ID/bookmark. Empty, undescribed `@` may be abandoned on leaving:
-   save its parent/PR tip instead. To resume unfinished work, snapshot intended files and save that change. Inspect
-   remaining untracked paths before moving.
-2. `jj new <target-change>`; make the fix there and explicitly track new paths.
-3. Inspect and run applicable checks before folding the fix.
-4. `jj squash --into <target-change> --use-destination-message` preserves the destination description. Descendants
-   rebase; their local bookmarks follow the rewritten versions.
-5. Inspect earliest descendant conflicts with `jj log -r 'roots(conflicts() & <target-change>::)'`. Resolve this task's
-   affected changes earliest first: use
-   `jj new <conflicted-change>`, resolve markers, check the resolved child, then
-   `jj squash --into <conflicted-change> --use-destination-message`. Repeat until the changes you will resume/publish
-   are conflict-free; prefer this to editing conflicted revisions directly.
-6. For new work, `jj new <tip-change>`; to resume preserved, conflict-free work, `jj edit <in-progress-change>`.
-   Inspect needed code changes: automatic rebasing does not repair API incompatibilities.
+Keep dependent changes connected. Read and follow the relevant instructions:
 
-Direct `jj edit <target>` amendments are an alternative, but mix original and new changes in the diff. `jj absorb` can
-distribute fixes to mutable ancestors; inspect destinations and the remainder in `@`. Neither replaces identifying
-where a fix belongs.
+- [Stacked Review Fixes](references/commands.md#stacked-review-fixes): before fixing an earlier change, save the
+  target, affected PR tips and resume point by change ID. Empty, undescribed `@` may disappear; `@-` selects
+  parents, not necessarily the tip.
+- [Resolve Change Conflicts](references/commands.md#resolve-change-conflicts): resolve affected changes earliest first.
+
+Recheck affected behavior at rewritten tips. A clean rebase can still break callers.
 
 ## Existing pre-commit
 
-Git hooks do not automatically run for jj operations. Resolve `scripts/pre-commit.sh` from this skill, not the project;
+Git hooks do not automatically run for jj operations. Hooks run in the real worktree and may edit it.
+Check trust and permission first.
+
+Resolve `scripts/pre-commit.sh` from this skill, not the project;
 invoke its actual absolute path from the target workspace:
 
 ```sh
@@ -94,30 +92,35 @@ bash /path/to/jujutsu/scripts/pre-commit.sh
 bash /path/to/jujutsu/scripts/pre-commit.sh gitleaks --all-files
 ```
 
-Default: `pre-commit run --all-files`. The adapter snapshots tracked `@` without auto-tracking and refuses unresolved
-conflicts, whose Git trees contain jj's conflict metadata. It uses a temporary index/private HEAD and the actual
-worktree, keeping formatter edits visible. Hook failures remain failures; inspect formatter edits and rerun. Check the
-intended work while it is still in `@`, before `jj commit`, `jj new`, or `jj squash` moves it away. Relative arguments
-such as `--files` retain the caller's directory context.
+Default: `pre-commit run --all-files`. The adapter snapshots tracked `@` without auto-tracking and refuses
+unresolved conflicts in it. Run applicable hooks while the intended work is in `@`, before `jj commit`, `jj new`
+or `jj squash` moves it away. Checks on the combined tree don’t prove a partial commit works without the
+excluded edits. Isolate the selection if required for verification. Inspect formatter edits and rerun failed
+hooks. `--files` paths are relative to the caller’s directory.
 
-Private HEAD is `@`'s first Git parent, or unborn at a root commit. For a conflicted parent, the temporary Git view disables
-Git's default rename detection so internal conflict artifacts do not hide new-file additions; hooks that force `-M`
-are not covered. Staged hooks such as Gitleaks remain
-independent of backing HEAD. `--all-files` selects runner inputs; it does not widen staged hooks to whole-tree/history
-scanning or check every commit a push could publish.
+Staged hooks see a temporary index built from `@`, not the user’s Git staging area. Private HEAD is its first Git
+parent, or unborn at a root commit. For a conflicted parent the adapter disables Git’s default rename detection
+so conflict artifacts don’t hide additions; hooks forcing `-M` are not covered. `--all-files` selects runner
+inputs, not the history or range a staged hook scans.
 
 Requires Bash, Git, Git-backed jj, and existing `pre-commit` executable/configuration; supports colocated and
-non-colocated workspaces. Hooks retain project authority and may change files; this is not a sandbox.
+non-colocated workspaces.
 
 ## Publish And Recover
 
-Inspect `jj bookmark list`; select actual PR boundaries, not automatically `@`/`@-`. Create/move the intended bookmarks.
-An ancestor fix can move several PR boundaries: `jj git push --bookmark <a> --bookmark <b> --dry-run` previews the
-selected updates; remove `--dry-run` to publish the same list. Local rewrites are not auto-pushed. GitHub PR creation,
-base changes and merges are outside jj's bookmark model.
+A bookmark names a commit like a Git branch, but jj has no checked-out bookmark. Local bookmarks follow
+rewrites; don’t assume they advance on commit. Inspect `jj bookmark list --all-remotes` and create or move
+only the intended bookmarks. One PR can span several commits. An ancestor fix can move multiple local PR
+tips without pushing.
 
-For conflicts, use the scoped child-resolution workflow above. Before rollback, inspect `jj op log` and
-`jj evolog -r <change>`; `jj undo` is not universally safe in shared state. Workspaces separate working
-directories but share history and an operation log. See the reference for workspace/recovery commands.
+Preview the selected remote and bookmarks with `jj git push --remote <remote> --bookmark <name> --dry-run`.
+Check the commits and ref updates. Push only the authorized set, repeating `--bookmark` as needed. If targets
+change, preview again. Check the push result for each branch. GitHub PR creation, base changes and merges are
+separate operations.
+
+Before rollback, inspect `jj --ignore-working-copy op log` and `jj --ignore-working-copy evolog -r <change>`.
+`jj undo` targets an operation, not a commit. Workspaces have separate files but share history and the operation
+log. Local undo can’t retract a push. If the outcome is unclear, check the remote ref before retrying or
+proposing a correction.
 
 Resolve technical disagreements with installed help and [official documentation](references/commands.md#official-documentation).

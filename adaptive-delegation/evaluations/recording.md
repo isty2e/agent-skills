@@ -13,6 +13,19 @@ Check the skill, project section, references, and template together:
 - The parent still checks returned evidence and actual child closeout. Unfinished execution is not the same as an
   unassessed statistics record; unknown run state does not authorize relaunch.
 - Explicit reviewer profiles and already-confirmed applicable settings are respected, not repeatedly rediscovered.
+
+Check these decisions on paper, without launching children:
+
+- A reviewer checks a usage example; another reconciles conflicting contracts. With no pins or relevant history,
+  compare their choices with the [task rows](../references/model-starting-points.md). Then pin one profile for
+  both reviewers. The pin takes precedence.
+- A preferred model is available only through another provider or billing route. Without permission to switch,
+  expect an authorized alternative, direct work where allowed or a blocker, including on retry.
+- Compare the same difficult task under an included allowance and paid credits. Check the cost basis, not a
+  predetermined winner. Neither case activates statistics collection.
+
+For recording:
+
 - Collection requires the explicit instruction defined in [the skill](../SKILL.md#6-optional-statistics-collection).
   Recording instructions and dependency setup apply only to requested collection or record maintenance.
 - During collection, original quality, actual use, expected benefit, and whole-delegation usefulness remain distinct.

@@ -3,9 +3,12 @@
 Modified for security-audit. See [NOTICE](../NOTICE) for licensing and
 upstream attribution.
 
-Each file in `<scan-dir>` has one schema; the schema is the shape, this page is
-the meaning. `scripts/scan-gate.py check` validates every file and the rules
-that span them. `examples/scan/` is a complete scan that passes the gate.
+Each JSON file in `<scan-dir>` has one schema; the schema is the shape, this page is
+the meaning. `check` validates the five JSON files; [finalization](report-format.md)
+also needs a threat model and the current review settings. `examples/scan/` is
+a legacy preflight fixture only, not a completed deliverable. Without explicit
+depth and execution, legacy receipts retain exhaustive checks. Do not invent
+past permission, time, check evidence or pass IDs to upgrade them.
 
 The JSON Schema `$id` values retain the `local-security-scan/` namespace as
 stable identifiers. The installed skill is named `security-audit`; renaming
@@ -19,8 +22,8 @@ it does not change the scan-state formats.
 | `findings.json` | `schemas/findings.schema.json` | parent (this page) |
 | `scan-state.json` | `schemas/scan-state.schema.json` | parent (`references/convergence.md`) |
 
-Inventory and coverage both require `snapshot_digest`; its source identity,
-attestation, and legacy-state rules are defined in `references/scope.md`.
+Bind inventory, checkpoint and coverage to the same `snapshot_digest`.
+See [source identity](scope.md) and [checkpoint fields](status-and-time.md).
 
 ## findings.json
 
@@ -44,7 +47,8 @@ Evidence catalog: `codeEvidence[]` — `id`, `label`, `path`, `startLine`
 Reasoning blocks (reference catalog ids, never paste code):
 - `rootCause`: `summary` (walkthrough) + `evidenceRefs` ordered input→outcome.
 - `validation`: `method`, `summary`, `evidenceRefs`, `assertions[]`,
-  `limitations[]`.
+  `limitations[]`. Use the candidate's exact method ID and confidence.
+  Put explanatory wording in `summary`. Check IDs live on the candidate.
 - `attackPath`: `summary` (minimum trigger sequence), `dataflow` (source,
   sink, outcome + `evidenceRefs`), `reachability` (attacker, entrypoint,
   outcome), `impact` and `likelihood` (level + why), `vector`, `authScope`,

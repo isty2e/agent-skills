@@ -12,16 +12,22 @@ version-sensitive behavior.
 
 ## Workflow
 
-1. Run `typst --version` when available.
-2. Inspect project structure, imports, fonts, and compiler options before editing.
-3. Check unfamiliar or version-sensitive behavior against official sources matching the installed version when
-   practical.
-4. Edit `.typ` while preserving project style.
-5. If available, run `typstyle --check <changed-file>` for each changed file and inspect
-   `typstyle --diff <changed-file>` before formatting. Do not reformat untouched code without approval.
-6. Compile with `typst compile <input.typ> [output]` when possible. Use `typst eval '<expression>'` for small probes that
-   need no document context.
-7. Report changed files, checks, and compiler, package, font, or network limitations.
+Check `typst --version` when available. For unfamiliar or version-sensitive behavior, consult matching official
+sources when practical. For syntax questions, use `typst eval '<expression>'` or a minimal document if context matters.
+
+For document work:
+
+1. Identify the entry point, imports, fonts, and build options. Preserve project style and keep the visual hierarchy
+   clear through consistent headings and spacing.
+2. If `typstyle` is available, check each changed file. For status only, use `typstyle --check <file>`. Before
+   formatting, inspect `typstyle --diff <file>` instead. Do not reformat untouched code without approval.
+3. Build the actual entry point with the project's inputs and options when possible. For a standalone file, use
+   `typst compile <input.typ> <output.pdf>`. Inspect warnings even on success.
+4. Always visually inspect the rendered output before final delivery. Otherwise, do so when appearance matters
+   to the request or changes risk clipping, overlap, or unexpected reflow. For local edits, check affected pages
+   and follow any reflow. For new documents or broad changes, sample representative layouts. Extracted text can
+   include content clipped from view.
+5. Report changes, what you compiled and visually inspected, and any limitations.
 
 ## Official Sources
 
@@ -43,7 +49,8 @@ label conclusions not checked against the matching version.
 - Arrays use `(a, b)`; one item requires `(a,)`. Dictionaries use `(key: value)`. Typst has no separate tuple type.
 - Content blocks use `[markup]`; code blocks use `{ let x = 1; x + 1 }`.
 - Access arrays with methods such as `items.at(0)`, not `items[0]`.
-- Use `#` to enter code from markup or content. Do not add `#` inside argument lists, code blocks, or function bodies.
+- Use `#` to enter code from markup, not when already in code. A content block switches back to markup even inside
+  a function: `#let total(amount) = [Total: #amount]`.
 - Use `set` for optional element parameters, show-set for selected elements, and show transformations for structural
   replacement.
 

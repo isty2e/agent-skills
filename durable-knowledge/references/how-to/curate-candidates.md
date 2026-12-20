@@ -1,38 +1,28 @@
 # Curate Selected Candidates
 
-Integrate selected candidates into canonical knowledge or preserve explicit conflict.
+Integrate selected candidates into canonical knowledge or preserve explicit conflict. For preview or delayed
+application, follow [Proposals](#proposals) without changing candidate status.
 
 ## Select Authorized Candidates
 
-Process only `ready`. It freezes `title`, `knowledge_kind`, `evidence_state`, `scope`, `assumptions`,
-`invalidation_conditions`, `source_refs`, and body. Tags and review metadata remain mutable. To revise frozen content,
-set `pending`, keep `canonical_id: null`, update the timestamp, edit, validate, and select again.
+Follow the [candidate transitions](../reference/record-model.md#candidate-status). Curate only `ready` revisions.
+To revise a ready, deferred or rejected claim, persist `pending` with `canonical_id: null` before editing. Validate
+and select the new revision again before integration. In property editors, save a substantive defer/reject reason
+before status. Update `updated` on every metadata change.
 
 An explicit request to integrate a named non-applied candidate may select it in the same operation: set `ready`, keep
 `canonical_id: null`, and update UTC `updated` before curation. Naming without an integration request does not select.
 `ready` authorizes ordinary canonical create/merge only, not conflict, retirement, human-note edits, or unrelated
 changes.
 
-Allowed review transitions:
-
-```text
-pending  -> ready | deferred | rejected
-ready    -> pending | deferred | rejected
-deferred -> pending | ready
-rejected -> pending | ready
-```
-
-Returning to pending withdraws prior selection/disposition. Other review transitions keep `canonical_id: null` and do
-not edit frozen claims. `deferred`/`rejected` require substantive `review_reason`; property-by-property UIs should save
-the reason before status. Clear or revise stale rationale when moving to ready. Update `updated` for every metadata
-change.
-
 ## Integrate
 
-1. Read the admission policy, record model, and vault contract; select authorized candidates.
+1. Confirm the exact revision selected for curation.
 2. Search canonical IDs, titles, aliases, topics, summaries, body, and backlinks. Resolve owner by meaning, scope,
    assumptions, definitions, and target quantity, not title.
-3. Read required evidence and portable locators; validate any artifact payload.
+3. Check evidence and portable locators against the [promotion criteria](../reference/admission-policy.md#promotion).
+   Verify artifact hashes on every required replica. If support is unsafe or unavailable, state the gap and do not
+   promote.
 4. Decide:
    - `create`: no owner exists;
    - `merge`: an owner covers a compatible claim;
@@ -43,11 +33,11 @@ change.
 6. For create, resolve `canonical-entry.md`, or `synthesis.md` for synthesis. Merge retains the owner's record shape.
 7. Give a new owner a semantic `title` matching H1. Existing title changes retain ID and useful former names in
    `aliases`.
-8. Reconcile relevant candidate, paper, and canonical topic tags; do not copy mechanically.
-9. For create/merge, write canonical state, inspect the diff, and restate minimum supporting evidence so the owner does
-   not depend on candidate or local source. For conflict, preserve each claim and set canonical lifecycle or evidence
-   state to `contested`.
-10. Only after canonical success, set each applied candidate:
+8. For create/merge, restate enough evidence for the owner to stand alone without the candidate or local source.
+   For conflict, preserve each claim and set canonical lifecycle or evidence state to `contested`.
+9. Write canonical state first and inspect the diff. Only after success, reconcile relevant candidate, paper and
+   canonical topic tags without copying mechanically.
+10. Update each applied candidate:
 
     ```yaml
     status: integrated # or contested
@@ -68,7 +58,8 @@ the target is human-owned, or unresolved risk blocks direct application.
 3. Set a concise `Proposal: <action>` title matching H1.
 4. Record proposed body or patch, candidate IDs, source refs, and unknowns.
 5. Leave candidate status unchanged during review.
-6. Before delayed application, require current target hash to equal `base_sha256`.
+6. Regenerate the proposal whenever the target hash changes. Before delayed merge, conflict or retirement,
+   require a matching `base_sha256`.
 
 A proposal describes an action; it does not authorize it.
 
