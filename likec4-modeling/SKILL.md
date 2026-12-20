@@ -38,8 +38,10 @@ and its owner. Stop when more detail wouldn't change answers in scope.
 - Before repo design or implementation, find model roots and config even outside `architecture/`. Read affected
   models and views. Fixtures, reference files or archives alone don't establish project use.
 - Keep unapplied proposals out of models of implemented architecture. Design alone doesn't authorize implementation.
-- Sync affected models and views with code. Fill behavior gaps even without overview changes. Leave adequate, accurate
-  models alone. Include shareable updates with code per project policy; keep local-only material private.
+- Sync affected models and views with code. Fill behavior gaps and correct stale claims even without overview changes.
+  Trace moved or retired responsibilities through elements, descriptions, relationships and dynamic steps. What does
+  each affected detail still explain or help locate? Leave adequate, accurate models alone. Include shareable updates
+  with code per project policy; keep local-only material private.
 - Resolve discrepancies against accepted architecture. Fix code or models in scope; don't redraw to excuse defects.
   Report unrelated drift (including stale layouts) separately. Flag unresolved decisions; don't guess.
 - Trace affected behavior in code. Check model and view explanations, including names and paths in descriptions.
