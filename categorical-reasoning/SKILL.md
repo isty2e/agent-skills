@@ -23,11 +23,14 @@ Choose an entry point; don't run a checklist.
 
 Preserve laws in idiomatic code. No required library, functional style or separate type per construction.
 
-## Choose the category and draw the incomplete diagram
+## Trace operations and paths
 
-Work forward from inputs, backward from required answers and later uses. Draw only useful paths in domain
-terms. Leave unknown objects or arrows blank. Identify admissible morphisms, sources, targets, meaning and
-what they preserve. Check identities, closure under composition and associativity.
+Work forward from inputs, backward from required answers and later uses. Identify admissible morphisms in
+domain terms: sources, targets, meaning and what they preserve. If a sketch helps, draw only the relevant
+paths and leave unknown objects or arrows blank.
+
+Check the laws your argument needs, including implicit ones. If you rely on a category structure, verify
+identities, closure under composition and associativity or reuse established laws where their assumptions hold.
 
 ```text
 X ──f──→ Y           b ∘ f ≈ g ∘ a
