@@ -32,7 +32,7 @@ straight to `F`.
 ## One setting, two defaults
 
 Two clients read a timeout in seconds. A defaults to 10 and B to 30. Both honor any supplied value.
-Each client sees only the shared parser's output.
+Each client sees the request only through the shared parser's output.
 
 | Input | A | B |
 | --- | --- | --- |
@@ -56,6 +56,14 @@ q_B = resolve_30 ∘ p
 For every supplied `t` the pair of answers is `(t, t)`. Only omission gives `(10, 30)`. So the two reads
 together require exactly the distinctions in `1 + T`. A nullable field suffices if `null` represents only
 omission. If explicit `null` disables the timeout, give it a distinct case.
+
+Sharing `p` still allows two copies of the resolution rule. No `f: 1 + T → T` can resolve omission for
+both clients from `p(x)` alone. Instead share `resolve(p(x), d) = resolve_d(p(x))`. Each client supplies
+its own default; the resolver needn't infer it from the caller.
+
+With just 10 and 30, even `d` identifies the caller. On omission, “10 if `d = 10`, else 30” fits.
+Now suppose A switches to an allowed default of 20. Only A's answer on omission should change, to 20.
+The shortcut gives 30.
 
 ## What survives a recording?
 

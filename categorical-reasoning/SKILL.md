@@ -60,10 +60,18 @@ Try identical views requiring different answers. Exact mean over nonempty data: 
 Check weighting. Otherwise try adding `(sum, count)` pairs, dividing once. Compare with direct mean across
 cuts; equal sizes hide the bug.
 
-- **Sharing:** require `qᵢ = hᵢ ∘ p` per exact read, not agreement between consumers. Try sharing policy
+- **Shared view:** require `qᵢ = hᵢ ∘ p` per exact read, not agreement between consumers. Try sharing policy
   inputs. For [different defaults](references/worked-cases.md#one-setting-two-defaults), contrast omission
   with each explicit default. Try shared `Option[T]`, resolving absence per consumer. Don't replace earlier
   bindings with later lookups.
+- **Shared step:** look for a common rule even when final answers differ. Fix each path's proposed inputs
+  `aᵢ: Xᵢ → S` and required exact answers `rᵢ: Xᵢ → T` for that step. Include supported policy choices
+  in `Xᵢ`. On the disjoint union of the `Xᵢ`, test `p(i, x) = aᵢ(x)` against `q(i, x) = rᵢ(x)`.
+  Can one `f` satisfy `rᵢ = f ∘ aᵢ` for every `i`? Compare equal step inputs within and across paths.
+  Conflict? Try supplying a missing fact or the owner's choice and retest. Including `i` in `p` removes
+  cross-path conflicts even for unrelated rules. Don't infer another owner's policy from `i`.
+  Where one rule is required, try replacing copies with one implementation. Preserve any required
+  independence, e.g. for verification. Justify merging calls or reusing results separately.
 - **Allowed answers:** one deterministic choice per view must work for its **whole class**. Pairwise overlap
   isn't enough; reference disagreement alone refutes nothing. Check cross-class constraints separately.
   Don't quotient by numerical closeness; it needn't be transitive.
