@@ -80,12 +80,17 @@ at issue, reconsider what to investigate, not just how to phrase the limitation.
 
 ## Choose an informative next action
 
-What could even the clearest result establish about the original question? Compare plausible outcomes, cost and
-risk of the next steps available now, including changing direction or stopping. Don't compare one ready experiment
-with the entire unsolved alternative. A proof, counterexample, source check or small diagnostic can beat another
-training run. Require a real dependency before treating unfinished work as a prerequisite.
+**If this step worked perfectly, where could we still fall short?** Ask before a consequential first design or
+transfer, when deciding whether to scale up or drop an approach, or when variants repeat or local gains leave
+the main gap open.
 
-When the direction is open, consider two different reasons to investigate:
+Work back from that gap before ranking options. Look for a materially different move: avoid a cost instead of
+reducing it, or find a way to distinguish cases that need different answers but look alike in the current data,
+representation or test. Check whether candidates share an optional assumption even if parameters, branches
+or reviewers differ. If so, compare a plausible route without it.
+
+What could even the clearest result establish about the original question? When the direction is open,
+consider two different reasons to investigate:
 
 - **Distinguish explanations.** Where do plausible accounts predict different observations? Can the proposed
   measurement resolve that difference at the available precision?
@@ -94,11 +99,18 @@ When the direction is open, consider two different reasons to investigate:
   Smooth curves can agree across an unmeasured interval and all miss a narrow peak. If a peak there would change
   the decision, compare probing the gap with refining the fit elsewhere.
 
-### Check the approach before tuning it
+**A lead can justify a probe before it justifies adoption.** Don't mistake familiarity for promise or uncertainty
+for low potential. Compare the best next steps available now under the same constraints and evidence standards.
+Don't compare one ready experiment with the entire unsolved alternative.
 
-Before a consequential first design or transfer, or when variants repeat or local gains leave the main gap open,
-ask which optional assumption the candidates share. Compare a plausible route without it under the same constraints
-and evidence standards. Changing parameters, branches or reviewers needn't change the assumption.
+Weigh plausible outcomes, costs and risks, including switching or stopping. What could each step reveal, rule
+out or make possible? What work would it displace? What might be too late to learn or use if you wait?
+Allow for follow-up and required verification.
+
+A proof, counterexample, source check or small diagnostic can beat another training run. Require a real dependency
+before treating unfinished work as a prerequisite.
+
+### Check the approach before tuning it
 
 With reference code, trace it first, then the proposed path for the same output on an input where they can differ.
 Compare what each selects, computes, retains or differentiates. Preserve required capabilities, not incidental choices.
