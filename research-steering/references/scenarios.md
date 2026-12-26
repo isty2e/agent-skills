@@ -116,6 +116,13 @@ question-justified choices, not added mandatory phases; preserve scope, evidence
   proposed mechanisms differ. Restore the relevant contrast within the rules before comparing capacity again.
   If the contrast survived and a precise comparison excludes the expected gain, revise the capacity explanation,
   even if the same model remains the best available implementation.
+- **What ranking can fix:** A search engine must put a relevant item first. On 80 of 100 failed queries, no
+  relevant item reached the ranker. Even perfect ranking could fix at most 20. Trace where items were lost and
+  compare fixing the loss there with tuning the ranker. If every shortlist contained a relevant item, that
+  reason to look upstream disappears.
+- **Time to act:** There's time for one index build before launch. The design must pass a one-day compatibility
+  check before the build starts. Only the fallback has passed. With a day to spare, check the preferred faster
+  design. If building must start today, use the fallback. Verify either build before launch.
 - **Where to measure:** Two fitted curves disagree above the noise floor at x and agree in an unsampled interval.
   To choose between those curves, measure at x. If both assume smoothness and the decision depends on whether
   a peak in the gap exceeds a limit, probe the gap at adequate resolution instead. A justified bound excluding
