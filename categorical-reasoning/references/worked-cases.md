@@ -128,6 +128,39 @@ or recover the count. An expiry time plus a clock changes the inputs.
 - **Merge.** Correct forks do not suffice: accumulated costs or remaining budgets can change search value
   for identical futures.
 
+## Undo depth and saved text
+
+Like the [countdown](#state-for-future-operations-in-a-simulator), ask what shows after `k` steps. There
+one threshold determines every answer. Here extend the [editor](../SKILL.md#derive-state-from-histories)
+with linear undo. Each edit counts, even a repeated value. Undo reverses the latest outstanding edit;
+it visibly refuses without change when none remains. No redo. Allow arbitrarily long finite sessions
+without dropping older undo steps.
+
+Let `d` be the number of outstanding edits. For `0 ≤ k ≤ d`, `uₖ(h)` is the display after `k` undos
+from history `h`. Start with `d = 0` and `u₀ = opened text`. Using the depth **before** each request:
+
+```text
+edit x:   u₀(h · edit x) = x     uₖ₊₁(h · edit x) = uₖ(h)   for 0 ≤ k ≤ d
+undo:     uₖ(h · undo) = uₖ₊₁(h)                            for 0 ≤ k < d
+```
+
+For display, edit and undo the answers form a nonempty sequence, newest first. Prepend on edit;
+drop the head on successful undo. Values separate at their first differing depth; lengths separate by
+refusal even for `[A]` versus `[A, A]`. Iteration alone specifies neither update. Snapshots, deltas or a
+version chain can implement the same behavior. Check retention rights and cost; never silently cap depth.
+
+**Try another operation.** Save preserves the undo sequence; undo preserves saved text. Compare:
+
+```text
+open A → edit B → save → undo     [A]    saved B
+open A                            [A]    saved A
+```
+
+Every undo observation agrees, yet restore must show `B` versus `A`. A pointer into the surviving
+sequence cannot always recover the saved text. For a complete example let restore reset the sequence
+to `[saved text]`. Treating restore as an edit instead would prepend that text. `restore → undo` exposes
+the difference; use the contract to choose.
+
 ## Composable summaries for transcript grouping
 
 Ordinary messages separate tools. Dropping them conflates `Read, message, Read` with `Read, Read`.

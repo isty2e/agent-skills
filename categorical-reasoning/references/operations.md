@@ -20,6 +20,18 @@ coalgebra morphism:
 - Fix promised replay inputs and track consumption. Test both fork orders against independent replays.
   Challenge merges with legal continuations including caller decisions.
 
+Fix input `a`. Let `D` be the states where the step yields a successor on which the exact read `q` is
+defined. Include in `p` the inputs the actor can legitimately obtain at the time of use. On `D`, solve
+`q ∘ step_a = r_a ∘ p`. If the actor must also reproduce whether the read is defined, equal views must
+agree on membership in `D`. Check enabledness, refusals, termination and effects separately.
+
+In the [editor](worked-cases.md#undo-depth-and-saved-text), even without a `canUndo` query, undo must
+report refusal for `[A]` and succeed for `[A, A]`. Both leave `A` on screen. A client that only forwards
+requests needn't distinguish these histories if the server does.
+
+For [indexed reads](constructions.md#which-combinations-of-reads-can-occur), try expressing each new read
+using old reads at shifted indices. A recurrence needs a base case and a domain, not an arbitrary cutoff.
+
 ## Families and naturality
 
 Test the square before swapping paths. Narrow output may need full context. Check binding time before

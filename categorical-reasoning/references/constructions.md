@@ -22,6 +22,16 @@ internal unless callers need them; then add that observation.
 A limit is a **terminal cone**: every compatible producer maps uniquely into it preserving outputs. In `Set`
 take tuples satisfying all compatibility equations.
 
+## Which combinations of reads can occur?
+
+In `Set`, exact reads `qᵢ: X → Aᵢ` give one map `x ↦ (qᵢ(x))ᵢ` into the product. Its **image** describes
+the reachable combinations. Try varying one coordinate while fixing the others. A shared revision, a
+threshold or a common source can rule out most tuples. A product alone asserts no independence.
+
+With one answer type `A`, the tuple is a function `I → A`. Encode observable refusals or absence too.
+If the index is supplied later, can the same view answer for every supported index? Look for parameters
+that determine the whole function before choosing storage. Then check [updates](operations.md#state-replacement).
+
 ## Maps out: ask for a colimit
 
 A colimit is an **initial cocone**: compatible handlers induce a unique map out. For `A ← K → B` must handlers
